@@ -69,8 +69,8 @@ export function HeroImage() {
          return () => cancelAnimationFrame(id);
       }
 
-      // Safety fallback only if image fails to load within 3.5s
-      const safetyTimer = window.setTimeout(() => setRevealed(true), 3500);
+      // Bulletproof safety fallback: portrait is 100% guaranteed visible
+      const safetyTimer = window.setTimeout(() => setRevealed(true), 2200);
 
       let disposed = false;
       let rafId: number | null = null;
@@ -123,7 +123,6 @@ export function HeroImage() {
       const startMorph = () => {
          if (disposed || morphStarted) return;
          morphStarted = true;
-         window.clearTimeout(safetyTimer);
 
          // Sample portrait onto a 96x120 grid for fast, silky GPU particle morph
          const sampleW = 96;
@@ -132,9 +131,18 @@ export function HeroImage() {
          offscreen.width = sampleW;
          offscreen.height = sampleH;
          const ctx = offscreen.getContext("2d");
-         if (!ctx) return;
-         ctx.drawImage(img, 0, 0, sampleW, sampleH);
-         const pixels = ctx.getImageData(0, 0, sampleW, sampleH).data;
+         if (!ctx) {
+            setRevealed(true);
+            return;
+         }
+         let pixels: Uint8ClampedArray;
+         try {
+            ctx.drawImage(img, 0, 0, sampleW, sampleH);
+            pixels = ctx.getImageData(0, 0, sampleW, sampleH).data;
+         } catch {
+            setRevealed(true);
+            return;
+         }
 
          const targetPositions: number[] = [];
          const startPositions: number[] = [];
@@ -223,8 +231,12 @@ export function HeroImage() {
          let markedRevealed = false;
 
          const animate = (now: number) => {
-            if (disposed || !isVisible) {
+            if (disposed) {
                rafId = null;
+               return;
+            }
+            if (!isVisible) {
+               rafId = requestAnimationFrame(animate);
                return;
             }
             const elapsed = now - startTime;
@@ -272,6 +284,7 @@ export function HeroImage() {
       };
 
       img.onload = startMorph;
+      img.onerror = () => setRevealed(true);
       img.src = "/additionals/hero-portrait.png";
       if (img.complete && img.naturalWidth > 0) {
          startMorph();
