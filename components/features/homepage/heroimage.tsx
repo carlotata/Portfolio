@@ -347,7 +347,9 @@ export function HeroImage() {
          <img
             src="/additionals/hero-portrait.png"
             alt="John Carl Aviso portrait"
-            className={`pointer-events-none relative z-0 h-full w-full object-contain object-bottom pt-2 select-none transition-opacity duration-300 ease-out drop-shadow-[0_14px_24px_rgba(26,25,23,0.12)] dark:brightness-[0.95] dark:contrast-[1.05] dark:drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)] ${
+            decoding="sync"
+            fetchPriority="high"
+            className={`pointer-events-none relative z-0 h-full w-full object-contain object-bottom pt-2 select-none transition-opacity duration-300 ease-out drop-shadow-[0_14px_24px_rgba(26,25,23,0.12)] dark:contrast-[1.06] dark:drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)] ${
                revealed ? "opacity-100" : "opacity-0"
             }`}
          />
