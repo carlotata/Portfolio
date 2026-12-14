@@ -68,15 +68,17 @@ export function ProjectShowcase() {
                </Link>
             </div>
 
-            {shouldMountGallery ? (
-               <HallwayGallery3D
-                  projects={CURATED_PROJECTS}
-                  showPortal
-                  heightClass="h-[540px] sm:h-[620px]"
-               />
-            ) : (
-               <HallwaySkeleton heightClass="h-[540px] sm:h-[620px] rounded-xl border border-border" />
-            )}
+            <div className="-mx-6 sm:mx-0">
+               {shouldMountGallery ? (
+                  <HallwayGallery3D
+                     projects={CURATED_PROJECTS}
+                     showPortal
+                     heightClass="h-[520px] sm:h-[620px]"
+                  />
+               ) : (
+                  <HallwaySkeleton heightClass="h-[520px] sm:h-[620px] sm:rounded-2xl border-y sm:border border-border" />
+               )}
+            </div>
          </div>
       </section>
    );

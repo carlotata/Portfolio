@@ -2181,7 +2181,8 @@ export function HallwayGallery3D({
                      type="button"
                      onClick={triggerPortalEnter}
                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-foreground/30 bg-foreground px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-background transition-opacity [@media(hover:hover)]:hover:opacity-90 active:scale-[0.97] cursor-pointer">
-                     <span>Enter Full Gallery</span>
+                     <span className="sm:hidden">Enter</span>
+                     <span className="hidden sm:inline">Enter Full Gallery</span>
                      <ArrowRight className="h-3 w-3 shrink-0" />
                   </button>
                ) : (
