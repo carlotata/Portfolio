@@ -238,12 +238,12 @@ export default function ContactPage() {
                      <Button
                         type="submit"
                         disabled={isPending}
-                        className="cursor-pointer group w-full h-11 rounded-lg bg-foreground text-background [@media(hover:hover)]:hover:bg-foreground/90 [@media(hover:hover)]:hover:-translate-y-0.5 font-mono text-xs uppercase tracking-[0.18em] transition-[background-color,transform] duration-200 ease-out active:scale-[0.97] flex items-center justify-center gap-2">
+                        className="cursor-pointer group w-full h-11 rounded-lg bg-foreground text-background [@media(hover:hover)]:hover:bg-foreground/90 font-mono text-xs uppercase tracking-[0.18em] transition-[background-color,transform] duration-200 ease-out active:scale-[0.97] flex items-center justify-center gap-2">
                         <span>{isPending ? "Sending..." : "Send Message"}</span>
                         {!isPending && (
                            <Send
                               size={14}
-                              className="transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5"
+                              className="transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-1"
                            />
                         )}
                      </Button>

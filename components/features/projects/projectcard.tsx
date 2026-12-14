@@ -29,7 +29,7 @@ interface ProjectCardProps {
 export function ProjectCard({ project, onClick }: ProjectCardProps) {
    return (
       <Card
-         className="group relative flex flex-col w-full h-full overflow-hidden rounded-xl border border-border bg-card shadow-none cursor-pointer transition-[transform,border-color] duration-200 ease-out [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-foreground/35 active:scale-[0.97] py-0 gap-0"
+         className="group relative flex flex-col w-full h-full overflow-hidden rounded-xl border border-border bg-card shadow-none cursor-pointer transition-colors duration-200 ease-out [@media(hover:hover)]:hover:border-foreground/35 active:scale-[0.97] py-0 gap-0"
          onClick={onClick}>
          <div className="relative w-full aspect-4/3 overflow-hidden bg-secondary border-b border-border">
             <div className="absolute top-3 left-3 z-10">
@@ -43,7 +43,7 @@ export function ProjectCard({ project, onClick }: ProjectCardProps) {
             <img
                src={project.image}
                alt={`Screenshot of ${project.title}`}
-               className="w-full h-full object-cover transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:scale-[1.03]"
+               className="w-full h-full object-cover"
             />
          </div>
 
