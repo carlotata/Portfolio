@@ -1,6 +1,5 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import {
    useEffect,
@@ -37,7 +36,7 @@ export function ModeToggle({ onToggle }: ModeToggleProps) {
       };
    }, []);
 
-   if (!mounted) return <div className="w-9 h-9" aria-hidden="true" />;
+   if (!mounted) return <div className="h-8 w-8" aria-hidden="true" />;
 
    const isDark = resolvedTheme === "dark";
 
@@ -110,22 +109,48 @@ export function ModeToggle({ onToggle }: ModeToggleProps) {
       <button
          type="button"
          onClick={handleToggle}
-         className="relative w-9 h-9 flex items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-accent hover:cursor-pointer transition-[color,background-color,border-color,transform] duration-200 ease-out active:scale-[0.97]"
-         aria-label="Toggle theme">
-         <Sun
-            className={`h-4 w-4 transition-[transform,opacity] duration-200 ease-out absolute ${
+         className="relative inline-flex h-8 w-8 items-center justify-center text-muted-foreground transition-[color,transform] duration-150 ease-out [@media(hover:hover)]:hover:text-foreground active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 rounded-sm"
+         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+         title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
+         {/* Custom editorial Sun */}
+         <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={`absolute transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
                isDark
-                  ? "scale-95 rotate-90 opacity-0"
+                  ? "scale-90 rotate-90 opacity-0"
                   : "scale-100 rotate-0 opacity-100"
-            }`}
-         />
-         <Moon
-            className={`h-4 w-4 transition-[transform,opacity] duration-200 ease-out absolute ${
+            }`}>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56" />
+         </svg>
+
+         {/* Custom editorial Crescent Moon */}
+         <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={`absolute transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
                isDark
                   ? "scale-100 rotate-0 opacity-100"
-                  : "scale-95 -rotate-90 opacity-0"
-            }`}
-         />
+                  : "scale-90 -rotate-90 opacity-0"
+            }`}>
+            <path d="M20.2 14.4A8.5 8.5 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6Z" />
+         </svg>
+
          <span className="sr-only">Toggle theme</span>
       </button>
    );

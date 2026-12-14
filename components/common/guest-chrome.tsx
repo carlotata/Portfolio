@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import Navbar from "@/components/common/header-nav";
 import Footer from "@/components/common/footer";
 import ChatWidget from "@/components/ui/aichatwidget";
@@ -10,8 +11,11 @@ interface GuestChromeProps {
    children: React.ReactNode;
 }
 
+const WIPE_EASE: [number, number, number, number] = [0.23, 1, 0.32, 1];
+
 export function GuestChrome({ children }: GuestChromeProps) {
    const pathname = usePathname();
+   const prefersReducedMotion = useReducedMotion();
    const isImmersiveProjects = pathname === "/projects";
 
    return (
@@ -23,7 +27,17 @@ export function GuestChrome({ children }: GuestChromeProps) {
          </a>
          {!isImmersiveProjects && <Navbar />}
          <main id="main-content" className="flex-1">
-            {children}
+            {isImmersiveProjects || prefersReducedMotion ? (
+               children
+            ) : (
+               <motion.div
+                  key={pathname}
+                  initial={{ clipPath: "inset(0 0 100% 0)" }}
+                  animate={{ clipPath: "inset(0 0 0% 0)" }}
+                  transition={{ duration: 0.34, ease: WIPE_EASE }}>
+                  {children}
+               </motion.div>
+            )}
          </main>
          <CommandPalette />
          <ChatWidget />

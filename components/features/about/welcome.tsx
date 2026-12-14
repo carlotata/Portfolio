@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
+import { RevealText } from "@/components/ui/reveal-text";
 
 const EASE: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
@@ -29,7 +30,7 @@ export function Welcome() {
    }, [isInView]);
 
    return (
-      <section className="max-w-5xl mx-auto px-6 md:px-10 pt-28 pb-16 md:pt-36 md:pb-20">
+      <section className="max-w-5xl mx-auto px-6 md:px-10 pt-10 pb-14 md:pt-14 md:pb-20">
          <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-10 md:gap-16">
             <motion.div
                initial={{ opacity: 0, y: 12 }}
@@ -73,7 +74,7 @@ export function Welcome() {
                </p>
 
                <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold leading-[1.05] tracking-tight text-foreground mb-3">
-                  Carl Aviso
+                  <RevealText>Carl Aviso</RevealText>
                </h1>
 
                <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground pb-4 mb-6 border-b border-border w-full">
@@ -90,8 +91,8 @@ export function Welcome() {
                   functional — but genuinely great to use.
                </p>
 
-               <div className="inline-flex items-center gap-2 rounded border border-border bg-secondary px-3 py-1.5 font-mono text-xs text-foreground mb-8">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+               <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground mb-7">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
                   <span>Open to opportunities</span>
                </div>
 

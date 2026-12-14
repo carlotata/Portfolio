@@ -6,20 +6,14 @@ import { HeroImage } from "@/components/features/homepage/heroimage";
 import { HeroAmbientBg } from "@/components/features/homepage/hero-ambient-bg";
 
 export default function Mainlayout() {
-   const handleScrollToContact = () => {
-      document.getElementById("contact")?.scrollIntoView({
-         behavior: "smooth",
-      });
-   };
-
    return (
-      <section className="relative isolate overflow-hidden border-b border-border bg-background text-foreground">
+      <section className="relative isolate overflow-hidden bg-background text-foreground min-h-[calc(100dvh-4rem)] flex items-center">
          <HeroAmbientBg className="absolute inset-0 pointer-events-none -z-10" />
-         <div className="max-w-5xl mx-auto px-6 md:px-10 pt-28 pb-16 md:pt-36 md:pb-24">
+         <div className="max-w-5xl mx-auto px-6 md:px-10 py-10 md:py-14 w-full">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-10 items-center">
                <div className="md:col-span-7 flex flex-col items-start">
-                  <div className="inline-flex items-center gap-2 rounded-md border border-border bg-secondary px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground mb-6">
-                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground mb-4">
+                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
                      <span>Designer &amp; Developer · Open to Work</span>
                   </div>
 
@@ -47,18 +41,17 @@ export default function Mainlayout() {
                   <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                      <Link
                         href="/projects"
-                        className="group inline-flex h-10 items-center justify-center gap-2 rounded-md border border-foreground bg-foreground text-background px-5 text-sm font-medium transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-foreground/90 active:scale-[0.97]">
+                        className="group inline-flex h-10 flex-1 sm:flex-none sm:min-w-[164px] items-center justify-center gap-2 rounded-md border border-foreground bg-foreground text-background px-5 text-sm font-medium transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-foreground/90 active:scale-[0.97]">
                         <span>View Projects</span>
                         <ArrowUpRight className="h-4 w-4 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
                      </Link>
 
-                     <button
-                        type="button"
-                        onClick={handleScrollToContact}
-                        className="group inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border bg-card text-foreground px-5 text-sm font-medium cursor-pointer transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-secondary [@media(hover:hover)]:hover:border-foreground/40 active:scale-[0.97]">
+                     <Link
+                        href="/contact"
+                        className="group inline-flex h-10 flex-1 sm:flex-none sm:min-w-[164px] items-center justify-center gap-2 rounded-md border border-border bg-card text-foreground px-5 text-sm font-medium transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-secondary [@media(hover:hover)]:hover:border-foreground/40 active:scale-[0.97]">
                         <span>Message Me</span>
                         <ArrowUpRight className="h-4 w-4 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
-                     </button>
+                     </Link>
                   </div>
                </div>
 

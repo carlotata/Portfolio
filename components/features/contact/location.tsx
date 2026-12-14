@@ -19,9 +19,10 @@ export function Location() {
                   title="Cebu City, Philippines Map"
                   width="100%"
                   height="100%"
-                  className="border-0 grayscale contrast-[1.05] dark:invert dark:hue-rotate-180 dark:opacity-85"
-                  loading="lazy"
-                  src="https://www.openstreetmap.org/export/embed.html?bbox=123.78%2C10.24%2C123.98%2C10.38&layer=mapnik&marker=10.3157%2C123.8854"
+                  className="h-full w-full border-0"
+                  loading="eager"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  src="https://maps.google.com/maps?q=Cebu+City,+Philippines&t=&z=12&ie=UTF8&iwloc=&output=embed"
                />
             </div>
             <div className="px-5 py-3 border-t border-border flex items-center justify-between">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -27,6 +28,8 @@ interface ProjectCardProps {
 }
 
 export function ProjectCard({ project, onClick }: ProjectCardProps) {
+   const [imgLoaded, setImgLoaded] = useState(false);
+
    return (
       <Card
          className="group relative flex flex-col w-full h-full overflow-hidden rounded-xl border border-border bg-card shadow-none cursor-pointer transition-colors duration-200 ease-out [@media(hover:hover)]:hover:border-foreground/35 active:scale-[0.97] py-0 gap-0"
@@ -40,10 +43,23 @@ export function ProjectCard({ project, onClick }: ProjectCardProps) {
                </Badge>
             </div>
 
+            {!imgLoaded && (
+               <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-secondary animate-pulse motion-reduce:animate-none"
+               />
+            )}
+
             <img
                src={project.image}
                alt={`Screenshot of ${project.title}`}
-               className="w-full h-full object-cover"
+               loading="lazy"
+               decoding="async"
+               onLoad={() => setImgLoaded(true)}
+               onError={() => setImgLoaded(true)}
+               className={`w-full h-full object-cover transition-opacity duration-200 ease-out ${
+                  imgLoaded ? "opacity-100" : "opacity-0"
+               }`}
             />
          </div>
 

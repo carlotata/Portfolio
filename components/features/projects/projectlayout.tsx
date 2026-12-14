@@ -18,6 +18,7 @@ import { projects } from "@/constants/project";
 import { ProjectCard } from "./projectcard";
 import { ProjectModal } from "@/components/common/modalproject";
 import { ModeToggle } from "@/components/ui/theme-toggle";
+import { RevealText } from "@/components/ui/reveal-text";
 
 import {
    DropdownMenu,
@@ -46,13 +47,7 @@ const HallwayGallery3D = dynamic(
       })),
    {
       ssr: false,
-      loading: () => (
-         <div className="h-[100dvh] w-screen bg-secondary/40 flex items-center justify-center">
-            <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-               Loading Gallery…
-            </span>
-         </div>
-      ),
+      loading: () => <div className="h-[100dvh] w-screen bg-background" />,
    },
 );
 
@@ -214,7 +209,7 @@ export function ProjectLayout() {
                animate={{ opacity: 1, y: 0 }}
                transition={{ duration: 0.26, ease: ENTRANCE_EASE }}
                className="pt-20 pb-16 max-w-5xl mx-auto px-6 md:px-10 w-full">
-               <div className="flex flex-col gap-3 mb-10 border-b border-border pb-8">
+               <div className="flex flex-col gap-3 pb-8">
                   <div className="flex items-center justify-between gap-4">
                      <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
                         Archive
@@ -225,12 +220,17 @@ export function ProjectLayout() {
                      </span>
                   </div>
                   <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
-                     My Collection
+                     <RevealText>My Collection</RevealText>
                   </h1>
                   <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
                      Projects made throughout the years.
                   </p>
                </div>
+
+               <div
+                  aria-hidden="true"
+                  className="mb-8 h-px w-full bg-gradient-to-r from-transparent via-border to-transparent"
+               />
 
                <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-10">
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -335,8 +335,15 @@ export function ProjectLayout() {
                                     href="#"
                                     onClick={(e) => {
                                        e.preventDefault();
-                                       if (currentPage > 1)
+                                       if (currentPage > 1) {
                                           setCurrentPage(currentPage - 1);
+                                          window.scrollTo({
+                                             top: 0,
+                                             behavior: prefersReducedMotion
+                                                ? "auto"
+                                                : "smooth",
+                                          });
+                                       }
                                     }}
                                  />
                               </PaginationItem>
@@ -358,6 +365,13 @@ export function ProjectLayout() {
                                              onClick={(e) => {
                                                 e.preventDefault();
                                                 setCurrentPage(p as number);
+                                                window.scrollTo({
+                                                   top: 0,
+                                                   behavior:
+                                                      prefersReducedMotion
+                                                         ? "auto"
+                                                         : "smooth",
+                                                });
                                              }}>
                                              {p}
                                           </PaginationLink>
@@ -370,8 +384,15 @@ export function ProjectLayout() {
                                     href="#"
                                     onClick={(e) => {
                                        e.preventDefault();
-                                       if (currentPage < totalPages)
+                                       if (currentPage < totalPages) {
                                           setCurrentPage(currentPage + 1);
+                                          window.scrollTo({
+                                             top: 0,
+                                             behavior: prefersReducedMotion
+                                                ? "auto"
+                                                : "smooth",
+                                          });
+                                       }
                                     }}
                                  />
                               </PaginationItem>

@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { projects } from "@/constants/project";
+import { HallwaySkeleton } from "./hallway-skeleton";
 
 const HallwayGallery3D = dynamic(
    () =>
@@ -13,11 +15,7 @@ const HallwayGallery3D = dynamic(
    {
       ssr: false,
       loading: () => (
-         <div className="h-[520px] sm:h-[600px] lg:h-[640px] w-full rounded-xl border border-border bg-background flex items-center justify-center">
-            <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-               Loading Gallery…
-            </span>
-         </div>
+         <HallwaySkeleton heightClass="h-[540px] sm:h-[620px] rounded-xl border border-border" />
       ),
    },
 );
@@ -25,36 +23,60 @@ const HallwayGallery3D = dynamic(
 const CURATED_PROJECTS = projects.slice(-3).reverse();
 
 export function ProjectShowcase() {
-   return (
-      <section className="border-b border-border bg-background text-foreground py-14 md:py-20">
-         <div className="max-w-5xl mx-auto px-6 md:px-10">
-            <div className="relative overflow-hidden rounded-xl border border-border">
-               {/* Integrated editorial header floating inside the top of the 3D hallway */}
-               <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-4 bg-gradient-to-b from-background/85 via-background/45 to-transparent px-5 pt-4 pb-10 sm:px-6 sm:pt-5">
-                  <div>
-                     <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
-                        01 / Selected Work
-                     </p>
-                     <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
-                        Project Showcase
-                     </h2>
-                  </div>
+   const sectionRef = useRef<HTMLDivElement | null>(null);
+   const [shouldMountGallery, setShouldMountGallery] = useState(false);
 
-                  <Link
-                     href="/projects"
-                     className="group pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-border bg-card/85 backdrop-blur-sm px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:border-foreground/40 active:scale-[0.97]">
-                     <span>All Projects</span>
-                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
-                  </Link>
+   useEffect(() => {
+      const el = sectionRef.current;
+      if (!el || shouldMountGallery) return;
+
+      const observer = new IntersectionObserver(
+         (entries) => {
+            if (entries[0]?.isIntersecting) {
+               setShouldMountGallery(true);
+               observer.disconnect();
+            }
+         },
+         { rootMargin: "300px 0px" },
+      );
+
+      observer.observe(el);
+      return () => observer.disconnect();
+   }, [shouldMountGallery]);
+
+   return (
+      <section
+         ref={sectionRef}
+         className="relative w-full bg-background text-foreground">
+         <div className="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-24">
+            {/* Editorial section header aligned with the rest of the homepage */}
+            <div className="flex items-end justify-between gap-4 mb-6">
+               <div>
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
+                     01 / Selected Work
+                  </p>
+                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+                     Project Showcase
+                  </h2>
                </div>
 
+               <Link
+                  href="/projects"
+                  className="group inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:border-foreground/40 [@media(hover:hover)]:hover:bg-secondary active:scale-[0.97]">
+                  <span>All Projects</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
+               </Link>
+            </div>
+
+            {shouldMountGallery ? (
                <HallwayGallery3D
                   projects={CURATED_PROJECTS}
                   showPortal
-                  fullBleed
-                  heightClass="h-[520px] sm:h-[600px] lg:h-[640px]"
+                  heightClass="h-[540px] sm:h-[620px]"
                />
-            </div>
+            ) : (
+               <HallwaySkeleton heightClass="h-[540px] sm:h-[620px] rounded-xl border border-border" />
+            )}
          </div>
       </section>
    );

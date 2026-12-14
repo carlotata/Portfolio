@@ -60,14 +60,9 @@ export function ContactSection() {
             className="grid grid-cols-1 md:grid-cols-12 border border-border rounded-xl overflow-hidden bg-card">
             <div className="md:col-span-5 bg-secondary/40 p-8 sm:p-10 flex flex-col justify-between gap-8 border-b md:border-b-0 md:border-r border-border">
                <div>
-                  <div className="inline-flex items-center gap-2 bg-background border border-border px-3 py-1.5 rounded-full mb-8">
-                     <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                     </span>
-                     <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground">
-                        Active for Work
-                     </span>
+                  <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground mb-6">
+                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+                     <span>Active for Work</span>
                   </div>
 
                   <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground leading-tight mb-4">

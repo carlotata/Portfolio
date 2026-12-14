@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { ModeToggle } from "../ui/theme-toggle";
 
 const emptySubscribe = () => () => {};
@@ -90,13 +90,10 @@ export default function MobileMenu() {
       };
    }, [open]);
 
-   const handleOpenSearch = () => {
-      closeMenu();
-      window.dispatchEvent(new CustomEvent("open-command-palette"));
-   };
-
    const isRouteActive = (href: string) =>
-      href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+      href === "/"
+         ? pathname === "/"
+         : pathname === href || pathname.startsWith(`${href}/`);
 
    return (
       <div className="sm:hidden flex items-center gap-2">
@@ -105,7 +102,7 @@ export default function MobileMenu() {
          <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
-            className="w-9 h-9 flex items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-accent transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.97]"
+            className="inline-flex h-8 w-8 items-center justify-center text-foreground transition-[color,opacity,transform] duration-150 ease-out [@media(hover:hover)]:hover:opacity-70 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 rounded-sm"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-editorial-curtain">
@@ -146,7 +143,7 @@ export default function MobileMenu() {
                            <button
                               type="button"
                               onClick={closeMenu}
-                              className="w-9 h-9 flex items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-accent transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.97]"
+                              className="inline-flex h-8 w-8 items-center justify-center text-foreground transition-[color,opacity,transform] duration-150 ease-out [@media(hover:hover)]:hover:opacity-70 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 rounded-sm"
                               aria-label="Close menu">
                               <MenuIcon open />
                            </button>
@@ -173,11 +170,13 @@ export default function MobileMenu() {
                                        <Link
                                           href={href}
                                           onClick={closeMenu}
-                                          aria-current={active ? "page" : undefined}
-                                          className={`group flex items-baseline justify-between py-4 transition-colors duration-150 ${
+                                          aria-current={
+                                             active ? "page" : undefined
+                                          }
+                                          className={`group flex items-baseline justify-between py-4 transition-colors duration-150 active:scale-[0.99] ${
                                              active
                                                 ? "text-foreground"
-                                                : "text-muted-foreground hover:text-foreground"
+                                                : "text-muted-foreground [@media(hover:hover)]:hover:text-foreground"
                                           }`}>
                                           <span className="flex items-baseline gap-4">
                                              <span
@@ -202,7 +201,7 @@ export default function MobileMenu() {
                                              </span>
                                           ) : (
                                              <ArrowUpRight
-                                                className="h-4 w-4 text-muted-foreground/50 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+                                                className="h-4 w-4 text-muted-foreground/50 transition-transform duration-150 [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:text-foreground"
                                                 aria-hidden="true"
                                              />
                                           )}
@@ -212,47 +211,6 @@ export default function MobileMenu() {
                               })}
                            </ul>
                         </nav>
-
-                        {/* Bottom Utility Bar */}
-                        <motion.div
-                           initial={{ opacity: 0, y: 12 }}
-                           animate={{ opacity: 1, y: 0 }}
-                           exit={{ opacity: 0, y: 8 }}
-                           transition={{
-                              duration: 0.28,
-                              delay: 0.05 + navLinks.length * 0.035,
-                              ease: DRAWER_EASE,
-                           }}
-                           className="px-6 py-5 border-t border-border/60 bg-background/95 flex flex-col gap-4">
-                           <div className="flex items-center gap-2">
-                              <ModeToggle onToggle={closeMenu} />
-
-                              <button
-                                 type="button"
-                                 onClick={handleOpenSearch}
-                                 className="flex-1 h-9 px-3 inline-flex items-center justify-between rounded-md border border-border bg-card text-xs text-muted-foreground hover:text-foreground hover:bg-accent transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.97]">
-                                 <span className="inline-flex items-center gap-2">
-                                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>Search</span>
-                                 </span>
-                                 <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-border bg-background text-muted-foreground">
-                                    ⌘K
-                                 </kbd>
-                              </button>
-
-                              <Link
-                                 href="/contact"
-                                 onClick={closeMenu}
-                                 className="h-9 px-4 inline-flex items-center justify-center rounded-md text-xs font-medium tracking-wide bg-primary text-primary-foreground hover:bg-primary/90 transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97]">
-                                 Contact
-                              </Link>
-                           </div>
-
-                           <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
-                              <span>Cebu, PH</span>
-                              <span>Available for select work</span>
-                           </div>
-                        </motion.div>
                      </motion.div>
                   )}
                </AnimatePresence>,

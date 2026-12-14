@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SectionAmbientBg } from "@/components/common/section-ambient-bg";
+import { RevealText } from "@/components/ui/reveal-text";
 import { sendEmail } from "@/components/provider/actions/sendemail";
 
 const CONTACT_EMAIL = "avisojohn040@gmail.com";
@@ -49,6 +50,7 @@ export default function ContactPage() {
    const [isSuccess, setIsSuccess] = useState(false);
    const [errorMsg, setErrorMsg] = useState("");
    const [copied, setCopied] = useState(false);
+   const [mapLoaded, setMapLoaded] = useState(false);
    const formRef = useRef<HTMLFormElement>(null);
 
    async function handleSubmit(formData: FormData) {
@@ -80,7 +82,7 @@ export default function ContactPage() {
       <div className="relative isolate">
          <SectionAmbientBg variant="radial-glow" />
 
-         <section className="max-w-5xl mx-auto px-6 md:px-10 py-14 md:py-20 w-full">
+         <section className="max-w-5xl mx-auto px-6 md:px-10 pt-10 pb-14 md:pt-14 md:pb-20 w-full">
             {/* Editorial Header */}
             <motion.header
                initial={{ opacity: 0, y: 12 }}
@@ -91,19 +93,14 @@ export default function ContactPage() {
                   <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
                      Contact
                   </span>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1">
-                     <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                     </span>
-                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground">
-                        Available · Cebu, PH
-                     </span>
+                  <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+                     <span>Available · Cebu, PH</span>
                   </div>
                </div>
 
                <h1 className="text-3xl sm:text-4xl md:text-[2.75rem] font-semibold tracking-tight text-foreground leading-[1.1]">
-                  Let&apos;s build something thoughtful.
+                  <RevealText>Let&apos;s build something thoughtful.</RevealText>
                </h1>
 
                <p className="text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed">
@@ -346,25 +343,47 @@ export default function ContactPage() {
                      </div>
                   </div>
 
-                  {/* Compact Monochrome OpenStreetMap */}
+                  {/* Compact Full-Color Google Map */}
                   <div className="border border-border rounded-xl bg-card overflow-hidden">
-                     <div className="w-full h-48 sm:h-52 bg-secondary">
+                     <div className="relative w-full h-52 sm:h-56 bg-secondary">
+                        <div
+                           aria-hidden="true"
+                           className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-secondary transition-opacity duration-250 ease-out ${
+                              mapLoaded ? "opacity-0" : "opacity-100"
+                           }`}>
+                           <div className="flex flex-col items-center gap-2">
+                              <span className="h-3 w-3 rounded-full bg-border animate-pulse motion-reduce:animate-none" />
+                              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                                 Loading Map…
+                              </span>
+                           </div>
+                        </div>
                         <iframe
                            title="Cebu City, Philippines Map"
                            width="100%"
                            height="100%"
-                           className="border-0 grayscale contrast-[1.05] dark:invert dark:hue-rotate-180 dark:opacity-85"
-                           loading="lazy"
-                           src="https://www.openstreetmap.org/export/embed.html?bbox=123.78%2C10.24%2C123.98%2C10.38&layer=mapnik&marker=10.3157%2C123.8854"
+                           onLoad={() => setMapLoaded(true)}
+                           className="h-full w-full border-0"
+                           loading="eager"
+                           referrerPolicy="no-referrer-when-downgrade"
+                           src="https://maps.google.com/maps?q=Cebu+City,+Philippines&t=&z=12&ie=UTF8&iwloc=&output=embed"
                         />
                      </div>
                      <div className="px-4 py-3 border-t border-border flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                            <MapPin className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
                            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground truncate">
-                              Cebu City, Philippines · UTC+8
+                              Cebu City, Philippines · PHT (UTC+8)
                            </span>
                         </div>
+                        <a
+                           href="https://maps.google.com/?q=Cebu+City,+Philippines"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           className="inline-flex items-center gap-1 shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground [@media(hover:hover)]:hover:text-foreground transition-colors duration-150">
+                           <span>Open</span>
+                           <ArrowUpRight className="w-3 h-3" />
+                        </a>
                      </div>
                   </div>
                </motion.div>

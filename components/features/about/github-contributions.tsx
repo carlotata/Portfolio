@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
@@ -27,11 +27,11 @@ interface ContributionsApiResponse {
 }
 
 const LEVEL_CLASSES: Record<ContributionLevel, string> = {
-  0: "bg-secondary",
-  1: "bg-foreground/15",
-  2: "bg-foreground/35",
-  3: "bg-foreground/65",
-  4: "bg-foreground",
+  0: "bg-[#ebedf0] dark:bg-[#161b22]",
+  1: "bg-[#9be9a8] dark:bg-[#0e4429]",
+  2: "bg-[#40c463] dark:bg-[#006d32]",
+  3: "bg-[#30a14e] dark:bg-[#26a641]",
+  4: "bg-[#216e39] dark:bg-[#39d353]",
 };
 
 const LEVELS: readonly ContributionLevel[] = [0, 1, 2, 3, 4];
@@ -168,6 +168,75 @@ export function GithubContributions() {
   const [days, setDays] = useState<ContributionDay[]>(FALLBACK_DAYS);
   const [activeDay, setActiveDay] = useState<ContributionDay | null>(null);
   const [isFallback, setIsFallback] = useState(true);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const userInteractingRef = useRef(false);
+
+  // Smoothly auto-slide horizontally when the heatmap overflows on smaller screens,
+  // panning right and returning smoothly back to default (0).
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el || prefersReducedMotion) return;
+
+    let rafId: number | null = null;
+    let isVisible = false;
+    let startTime = performance.now();
+    const HOLD_MS = 1200;
+    const PAN_MS = 7000;
+    const CYCLE_MS = (HOLD_MS + PAN_MS) * 2;
+
+    const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
+
+    const tick = (now: number) => {
+      if (!isVisible) {
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+
+      if (userInteractingRef.current) {
+        startTime = now;
+        return;
+      }
+
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 12) return;
+
+      const elapsed = (now - startTime) % CYCLE_MS;
+      let progress = 0;
+
+      if (elapsed < HOLD_MS) {
+        progress = 0;
+      } else if (elapsed < HOLD_MS + PAN_MS) {
+        progress = easeInOutSine((elapsed - HOLD_MS) / PAN_MS);
+      } else if (elapsed < HOLD_MS * 2 + PAN_MS) {
+        progress = 1;
+      } else {
+        progress = 1 - easeInOutSine((elapsed - (HOLD_MS * 2 + PAN_MS)) / PAN_MS);
+      }
+
+      el.scrollLeft = progress * maxScroll;
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? false;
+        if (isVisible && rafId === null) {
+          startTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        } else if (!isVisible && rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -241,7 +310,25 @@ export function GithubContributions() {
       </div>
 
       {/* Heatmap Card */}
-      <div className="border border-border bg-card rounded-xl p-5 overflow-x-auto">
+      <div
+        ref={scrollContainerRef}
+        onPointerDown={() => {
+          userInteractingRef.current = true;
+        }}
+        onTouchStart={() => {
+          userInteractingRef.current = true;
+        }}
+        onWheel={() => {
+          userInteractingRef.current = true;
+        }}
+        onMouseEnter={() => {
+          userInteractingRef.current = true;
+        }}
+        onMouseLeave={() => {
+          userInteractingRef.current = false;
+        }}
+        className="border border-border bg-card rounded-xl p-5 overflow-x-auto"
+      >
         <div className="min-w-[680px]">
           {/* Month Labels */}
           <div className="relative h-4 mb-2 ml-8">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 const VERTEX_SHADER = /* glsl */ `
@@ -54,6 +54,7 @@ const FRAGMENT_SHADER = /* glsl */ `
 
 export function HeroImage() {
    const canvasHostRef = useRef<HTMLDivElement | null>(null);
+   const [revealed, setRevealed] = useState(false);
 
    useEffect(() => {
       const host = canvasHostRef.current;
@@ -64,8 +65,12 @@ export function HeroImage() {
          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       if (prefersReduced) {
-         return;
+         const id = requestAnimationFrame(() => setRevealed(true));
+         return () => cancelAnimationFrame(id);
       }
+
+      // Bulletproof safety timer: portrait is 100% guaranteed visible even if WebGL pauses or fails
+      const safetyTimer = window.setTimeout(() => setRevealed(true), 1500);
 
       let disposed = false;
       let rafId: number | null = null;
@@ -108,10 +113,11 @@ export function HeroImage() {
 
       const img = new Image();
       img.crossOrigin = "anonymous";
-      img.src = "/additionals/hero-portrait.png";
 
-      img.onload = () => {
-         if (disposed) return;
+      let morphStarted = false;
+      const startMorph = () => {
+         if (disposed || morphStarted) return;
+         morphStarted = true;
 
          // Sample portrait onto a 140x175 grid for crisp GPU particle morph
          const sampleW = 140;
@@ -208,6 +214,7 @@ export function HeroImage() {
          const startTime = performance.now();
          const morphDurationMs = 1150;
          const crossfadeMs = 320;
+         let markedRevealed = false;
 
          const animate = (now: number) => {
             if (disposed || !isVisible) {
@@ -223,6 +230,11 @@ export function HeroImage() {
             if (pointsMaterial) {
                pointsMaterial.uniforms.uProgress.value = progress;
                pointsMaterial.uniforms.uTime.value = elapsed * 0.001;
+
+               if (progress >= 0.84 && !markedRevealed) {
+                  markedRevealed = true;
+                  setRevealed(true);
+               }
 
                if (elapsed > morphDurationMs) {
                   const fade = Math.min(
@@ -245,6 +257,12 @@ export function HeroImage() {
          rafId = requestAnimationFrame(animate);
       };
 
+      img.onload = startMorph;
+      img.src = "/additionals/hero-portrait.png";
+      if (img.complete && img.naturalWidth > 0) {
+         startMorph();
+      }
+
       const observer = new IntersectionObserver(
          (entries) => {
             isVisible = entries[0]?.isIntersecting ?? true;
@@ -255,6 +273,7 @@ export function HeroImage() {
 
       return () => {
          disposed = true;
+         window.clearTimeout(safetyTimer);
          observer.disconnect();
          if (rafId !== null) cancelAnimationFrame(rafId);
          host.removeEventListener("pointermove", onPointerMove);
@@ -298,11 +317,13 @@ export function HeroImage() {
             className="pointer-events-none absolute inset-0 z-10"
          />
 
-         {/* Crisp full-resolution transparent portrait — always visible (never stuck at opacity-0, zero white flash) */}
+         {/* Crisp full-resolution transparent portrait crossfading in as particles converge */}
          <img
             src="/additionals/hero-portrait.png"
             alt="John Carl Aviso portrait"
-            className="pointer-events-none relative z-0 h-full w-full object-contain object-bottom pt-2 select-none drop-shadow-[0_14px_24px_rgba(26,25,23,0.12)] dark:brightness-[0.95] dark:contrast-[1.05] dark:drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)]"
+            className={`pointer-events-none relative z-0 h-full w-full object-contain object-bottom pt-2 select-none transition-opacity duration-300 ease-out drop-shadow-[0_14px_24px_rgba(26,25,23,0.12)] dark:brightness-[0.95] dark:contrast-[1.05] dark:drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)] ${
+               revealed ? "opacity-100" : "opacity-0"
+            }`}
          />
 
          {/* Soft bottom fade grounding the torso seamlessly into the page background */}

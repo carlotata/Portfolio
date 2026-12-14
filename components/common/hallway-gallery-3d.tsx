@@ -1598,6 +1598,11 @@ export function HallwayGallery3D({
          const dominant =
             Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
          if (Math.abs(dominant) < 2) return;
+         if (!isClosedRing) {
+            const atStart = targetTRef.current <= 0.001 && dominant < 0;
+            const atEnd = targetTRef.current >= maxT - 0.001 && dominant > 0;
+            if (atStart || atEnd) return;
+         }
          e.preventDefault();
          targetTRef.current = wrapOrClampT(
             targetTRef.current + dominant * 0.00032 * radiusSpeedScale,
@@ -1692,9 +1697,15 @@ export function HallwayGallery3D({
             idleMs > 2400 &&
             totalItems > 1
          ) {
-            targetTRef.current += dt * 0.018 * radiusSpeedScale;
-            if (!isClosedRing && targetTRef.current > maxT) {
-               targetTRef.current = 0;
+            if (!isClosedRing) {
+               if (targetTRef.current < maxT) {
+                  targetTRef.current = Math.min(
+                     maxT,
+                     targetTRef.current + dt * 0.018 * radiusSpeedScale,
+                  );
+               }
+            } else {
+               targetTRef.current += dt * 0.018 * radiusSpeedScale;
             }
          }
 
@@ -1859,12 +1870,12 @@ export function HallwayGallery3D({
                   (targetAngle - doorPivot.rotation.y) * doorLerp;
             }
             if (portalGlowMat) {
-               const targetOpacity = 0.22 + 0.48 * doorApproach;
+               const targetOpacity = 0.35 + 0.65 * doorApproach;
                portalGlowMat.opacity +=
                   (targetOpacity - portalGlowMat.opacity) * doorLerp;
             }
             if (portalLight) {
-               const targetIntensity = 0.35 + 1.3 * doorApproach;
+               const targetIntensity = 0.85 + 2.6 * doorApproach;
                portalLight.intensity +=
                   (targetIntensity - portalLight.intensity) * doorLerp;
             }
@@ -2125,14 +2136,17 @@ export function HallwayGallery3D({
          />
 
          {/* Compact Bottom Navigation HUD */}
-         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-t from-background/85 via-background/45 to-transparent px-4 py-3.5 sm:px-5 pr-24 sm:pr-28">
-            <div className="pointer-events-auto flex items-center gap-2">
+         <div
+            className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-t from-background/85 via-background/45 to-transparent px-4 py-3.5 sm:px-5 ${
+               fullBleed ? "pr-20 sm:pr-24" : ""
+            }`}>
+            <div className="pointer-events-auto flex items-center gap-2 shrink-0">
                <button
                   type="button"
                   onClick={() => stepBy(-1)}
                   disabled={!isClosedRing && nearestIndex === 0}
                   aria-label="Previous artwork"
-                  className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-border bg-card/90 backdrop-blur-sm text-foreground transition-colors hover:border-foreground/40 disabled:opacity-35 disabled:pointer-events-none cursor-pointer">
+                  className="inline-flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-md border border-border bg-card/90 backdrop-blur-sm text-foreground transition-colors [@media(hover:hover)]:hover:border-foreground/40 disabled:opacity-35 disabled:pointer-events-none active:scale-[0.97] cursor-pointer">
                   <ChevronLeft className="h-4 w-4" />
                </button>
                <button
@@ -2140,10 +2154,10 @@ export function HallwayGallery3D({
                   onClick={() => stepBy(1)}
                   disabled={!isClosedRing && nearestIndex >= totalItems - 1}
                   aria-label="Next artwork"
-                  className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-border bg-card/90 backdrop-blur-sm text-foreground transition-colors hover:border-foreground/40 disabled:opacity-35 disabled:pointer-events-none cursor-pointer">
+                  className="inline-flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-md border border-border bg-card/90 backdrop-blur-sm text-foreground transition-colors [@media(hover:hover)]:hover:border-foreground/40 disabled:opacity-35 disabled:pointer-events-none active:scale-[0.97] cursor-pointer">
                   <ChevronRight className="h-4 w-4" />
                </button>
-               <span className="ml-1 font-mono text-xs text-foreground/80 tabular-nums">
+               <span className="ml-1 font-mono text-xs text-foreground/80 tabular-nums whitespace-nowrap shrink-0">
                   {String(nearestIndex + 1).padStart(2, "0")} /{" "}
                   {String(totalItems).padStart(2, "0")}
                </span>
@@ -2161,14 +2175,14 @@ export function HallwayGallery3D({
                </span>
             </div>
 
-            <div className="pointer-events-auto flex items-center gap-2">
+            <div className="pointer-events-auto flex items-center gap-2 shrink-0">
                {isPortalNearest ? (
                   <button
                      type="button"
                      onClick={triggerPortalEnter}
-                     className="inline-flex items-center gap-1.5 rounded-md border border-foreground/30 bg-foreground px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-background transition-opacity hover:opacity-90 cursor-pointer">
+                     className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-foreground/30 bg-foreground px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-background transition-opacity [@media(hover:hover)]:hover:opacity-90 active:scale-[0.97] cursor-pointer">
                      <span>Enter Full Gallery</span>
-                     <ArrowRight className="h-3 w-3" />
+                     <ArrowRight className="h-3 w-3 shrink-0" />
                   </button>
                ) : (
                   nearestProject &&
