@@ -11,10 +11,10 @@ import { ModeToggle } from "../ui/theme-toggle";
 const emptySubscribe = () => () => {};
 
 const navLinks = [
-   { index: "01", label: "Home", href: "/" },
-   { index: "02", label: "About", href: "/about" },
-   { index: "03", label: "Projects", href: "/projects" },
-   { index: "04", label: "Contact", href: "/contact" },
+   { label: "Home", href: "/" },
+   { label: "About", href: "/about" },
+   { label: "Projects", href: "/projects" },
+   { label: "Contact", href: "/contact" },
 ];
 
 const DRAWER_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
@@ -136,10 +136,7 @@ export default function MobileMenu() {
                         }}
                         className="fixed inset-0 z-50 h-[100dvh] bg-background text-foreground flex flex-col justify-between overflow-y-auto sm:hidden">
                         {/* Top Header Bar */}
-                        <div className="flex items-center justify-between px-6 py-4 border-b border-border/60">
-                           <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                              Index
-                           </span>
+                        <div className="flex items-center justify-end px-6 py-4 border-b border-border/60">
                            <button
                               type="button"
                               onClick={closeMenu}
@@ -154,7 +151,7 @@ export default function MobileMenu() {
                            className="flex-1 flex flex-col justify-center px-6 py-8"
                            aria-label="Mobile">
                            <ul className="flex flex-col divide-y divide-border/60">
-                              {navLinks.map(({ index, label, href }, idx) => {
+                              {navLinks.map(({ label, href }, idx) => {
                                  const active = isRouteActive(href);
                                  return (
                                     <motion.li
@@ -178,18 +175,8 @@ export default function MobileMenu() {
                                                 ? "text-foreground"
                                                 : "text-muted-foreground [@media(hover:hover)]:hover:text-foreground"
                                           }`}>
-                                          <span className="flex items-baseline gap-4">
-                                             <span
-                                                className={`font-mono text-xs tracking-wider ${
-                                                   active
-                                                      ? "text-foreground font-medium"
-                                                      : "text-muted-foreground/70"
-                                                }`}>
-                                                {index}
-                                             </span>
-                                             <span className="text-3xl font-medium tracking-tight">
-                                                {label}
-                                             </span>
+                                          <span className="text-3xl font-medium tracking-tight">
+                                             {label}
                                           </span>
 
                                           {active ? (
