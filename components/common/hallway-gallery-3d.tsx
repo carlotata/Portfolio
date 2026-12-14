@@ -2087,7 +2087,7 @@ export function HallwayGallery3D({
             fullBleed
                ? ""
                : "rounded-none sm:rounded-2xl border-y sm:border border-border"
-         } bg-secondary/40 select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground/30`}>
+         } bg-background select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground/30`}>
          {/* WebGL Canvas Container */}
          <div
             ref={containerRef}
@@ -2096,31 +2096,31 @@ export function HallwayGallery3D({
             }`}
          />
 
-         {/* 460ms Radial Water-Ripple Portal Transition */}
+         {/* 520ms Full-Screen Radial Water-Ripple Portal Transition */}
          <div
             aria-hidden="true"
             style={{
                clipPath: isEnteringPortal
-                  ? "circle(150% at 50% 50%)"
-                  : "circle(0% at 50% 50%)",
+                  ? "circle(150vmax at 50% 50%)"
+                  : "circle(0px at 50% 50%)",
                transitionProperty: "clip-path, opacity",
-               transitionDuration: "460ms",
+               transitionDuration: "520ms",
                transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
             }}
-            className={`pointer-events-none absolute inset-0 z-40 bg-background motion-reduce:transition-none ${
+            className={`pointer-events-none fixed inset-0 z-[90] bg-background motion-reduce:transition-none ${
                isEnteringPortal ? "opacity-100" : "opacity-0"
             }`}
          />
          <div
             aria-hidden="true"
             style={{
-               transform: isEnteringPortal ? "scale(2.6)" : "scale(0.15)",
+               transform: isEnteringPortal ? "scale(2.8)" : "scale(0.12)",
                transitionProperty: "transform, opacity",
-               transitionDuration: "460ms",
+               transitionDuration: "520ms",
                transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
             }}
-            className={`pointer-events-none absolute left-1/2 top-1/2 z-40 h-[55vmax] w-[55vmax] -translate-x-1/2 -translate-y-1/2 rounded-full border border-foreground/20 motion-reduce:transition-none ${
-               isEnteringPortal ? "opacity-70" : "opacity-0"
+            className={`pointer-events-none fixed left-1/2 top-1/2 z-[91] h-[60vmax] w-[60vmax] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-foreground/25 motion-reduce:transition-none ${
+               isEnteringPortal ? "opacity-80" : "opacity-0"
             }`}
          />
 

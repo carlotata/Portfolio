@@ -13,7 +13,7 @@ const HallwayGallery3D = dynamic(
    {
       ssr: false,
       loading: () => (
-         <div className="h-[520px] sm:h-[600px] lg:h-[640px] w-full rounded-xl border border-border bg-secondary/40 flex items-center justify-center">
+         <div className="h-[520px] sm:h-[600px] lg:h-[640px] w-full rounded-xl border border-border bg-background flex items-center justify-center">
             <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
                Loading Gallery…
             </span>
@@ -42,9 +42,9 @@ export function ProjectShowcase() {
 
                   <Link
                      href="/projects"
-                     className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-border bg-card/85 backdrop-blur-sm px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground transition-colors duration-200 hover:border-foreground/40 active:scale-[0.97]">
+                     className="group pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-border bg-card/85 backdrop-blur-sm px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:border-foreground/40 active:scale-[0.97]">
                      <span>All Projects</span>
-                     <ArrowUpRight className="h-3.5 w-3.5" />
+                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
                   </Link>
                </div>
 

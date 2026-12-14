@@ -47,7 +47,7 @@ export default function Mainlayout() {
                   <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                      <Link
                         href="/projects"
-                        className="group inline-flex items-center justify-center gap-2 rounded-md border border-foreground bg-foreground text-background px-5 py-2.5 text-sm font-medium transition-colors duration-200 ease-out [@media(hover:hover)]:hover:bg-foreground/90 active:scale-[0.97]">
+                        className="group inline-flex h-10 items-center justify-center gap-2 rounded-md border border-foreground bg-foreground text-background px-5 text-sm font-medium transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-foreground/90 active:scale-[0.97]">
                         <span>View Projects</span>
                         <ArrowUpRight className="h-4 w-4 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
                      </Link>
@@ -55,8 +55,9 @@ export default function Mainlayout() {
                      <button
                         type="button"
                         onClick={handleScrollToContact}
-                        className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-card text-foreground px-5 py-2.5 text-sm font-medium cursor-pointer transition-colors duration-200 ease-out [@media(hover:hover)]:hover:bg-secondary [@media(hover:hover)]:hover:border-foreground/40 active:scale-[0.97]">
-                        Message Me
+                        className="group inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border bg-card text-foreground px-5 text-sm font-medium cursor-pointer transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-secondary [@media(hover:hover)]:hover:border-foreground/40 active:scale-[0.97]">
+                        <span>Message Me</span>
+                        <ArrowUpRight className="h-4 w-4 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
                      </button>
                   </div>
                </div>
