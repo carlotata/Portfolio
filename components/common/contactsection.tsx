@@ -32,69 +32,79 @@ export function ContactSection() {
    return (
       <section
          id="contact"
-         className="py-6 px-4 sm:px-10 max-w-6xl mx-auto w-full">
-         <motion.h2
-            initial={{ opacity: 0, y: 20 }}
+         className="py-16 md:py-24 max-w-5xl mx-auto px-6 md:px-10 w-full">
+         <motion.div
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            className="text-center text-2xl sm:text-4xl font-black tracking-[0.3em] mb-6 text-black dark:text-white"
-            style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-            REACH ME OUT
-         </motion.h2>
-
-         <p className="text-center text-sm sm:text-base text-black/60 dark:text-white/60 max-w-3xl mx-auto mb-6">
-            Whether you have a project inquiry, collaboration idea, or just want
-            to say hi, feel free to send a message. I typically respond within
-            24–48 hours.
-         </p>
+            viewport={{ once: true }}
+            transition={{ duration: 0.25 }}
+            className="flex flex-col gap-3 mb-10">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+               Contact
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+               Reach Me Out
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
+               Whether you have a project inquiry, collaboration idea, or just
+               want to say hi, feel free to send a message. I typically respond
+               within 24–48 hours.
+            </p>
+         </motion.div>
 
          <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            className="flex flex-col md:flex-row border border-black/10 dark:border-white/10 rounded-2xl overflow-hidden bg-white/70 dark:bg-white/5 backdrop-blur-xl shadow-2xl">
-            <div className="w-full md:w-1/2 bg-[#1A1A1A] p-12 flex flex-col justify-between text-white relative overflow-hidden">
-               <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-white/5 rounded-full blur-3xl" />
-
-               <div className="relative z-10">
-                  <div className="inline-flex items-center gap-2 bg-white/10 border border-white/10 px-4 py-2 rounded-full mb-6">
+            viewport={{ once: true }}
+            transition={{ duration: 0.25 }}
+            className="grid grid-cols-1 md:grid-cols-12 border border-border rounded-xl overflow-hidden bg-card">
+            <div className="md:col-span-5 bg-secondary/40 p-8 sm:p-10 flex flex-col justify-between gap-8 border-b md:border-b-0 md:border-r border-border">
+               <div>
+                  <div className="inline-flex items-center gap-2 bg-background border border-border px-3 py-1.5 rounded-full mb-8">
                      <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                      </span>
-                     <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">
+                     <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground">
                         Active for Work
                      </span>
                   </div>
 
-                  <h3
-                     className="text-4xl sm:text-5xl font-black leading-none uppercase tracking-tighter mb-4"
-                     style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-                     Have a <br />
-                     <span className="text-white/40">Great Idea?</span>
+                  <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground leading-tight mb-4">
+                     Have a{" "}
+                     <span className="text-muted-foreground">Great Idea?</span>
                   </h3>
+
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                     Send me a message and let&apos;s turn your vision into
+                     reality.
+                  </p>
                </div>
 
-               <p className="text-white/60 text-sm font-medium mt-6">
-                  Send me a message and let&apos;s turn your vision into
-                  reality.
-               </p>
+               <div className="pt-6 border-t border-border">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                     Response time · 24–48 hours
+                  </p>
+               </div>
             </div>
 
-            <div className="w-full md:w-1/2 p-10 sm:p-16 border-t md:border-t-0 md:border-l border-black/10 dark:border-white/10 relative">
+            <div className="md:col-span-7 p-8 sm:p-10 relative">
                <AnimatePresence>
                   {isSuccess && (
                      <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
+                        initial={{ opacity: 0, scale: 0.96 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        className="absolute inset-0 z-20 bg-white dark:bg-neutral-900 flex flex-col items-center justify-center p-10 text-center">
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.2 }}
+                        className="absolute inset-0 z-20 bg-card flex flex-col items-center justify-center p-10 text-center">
                         <CheckCircle2
-                           size={64}
-                           className="text-green-500 mb-4"
+                           size={48}
+                           className="text-foreground mb-4"
                         />
-                        <h4 className="text-2xl font-black uppercase tracking-tighter text-black dark:text-white">
-                           Message Sent!
+                        <h4 className="text-xl font-semibold tracking-tight text-foreground">
+                           Message Sent
                         </h4>
-                        <p className="text-sm text-black/60 dark:text-white/60 mt-2">
+                        <p className="text-sm text-muted-foreground mt-2 max-w-xs">
                            Thanks, John Carl will get back to you soon.
                         </p>
                      </motion.div>
@@ -103,77 +113,87 @@ export function ContactSection() {
 
                {errorMsg && (
                   <motion.div
-                     initial={{ opacity: 0, y: -10 }}
+                     initial={{ opacity: 0, y: -6 }}
                      animate={{ opacity: 1, y: 0 }}
-                     className="mb-4 text-red-500 text-sm font-bold">
+                     transition={{ duration: 0.2 }}
+                     className="mb-6 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                      {errorMsg}
                   </motion.div>
                )}
 
-               <form ref={formRef} action={handleSubmit} className="space-y-6">
+               <form ref={formRef} action={handleSubmit} className="space-y-5">
                   <div>
-                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-black dark:text-white/70 mb-2 block">
+                     <label
+                        htmlFor="contact-name"
+                        className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground mb-2 block">
                         Your Name
                      </label>
                      <Input
+                        id="contact-name"
                         name="name"
                         placeholder="John Doe"
                         required
-                        className="bg-white dark:bg-neutral-900 border-black/20 dark:border-white/20 focus:border-black dark:focus:border-white text-black dark:text-white"
+                        className="h-10 rounded-lg bg-background border border-border focus-visible:border-foreground text-foreground placeholder:text-muted-foreground transition-colors duration-200"
                      />
                   </div>
 
                   <div>
-                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-black dark:text-white/70 mb-2 block">
+                     <label
+                        htmlFor="contact-email"
+                        className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground mb-2 block">
                         Email
                      </label>
                      <Input
+                        id="contact-email"
                         name="email"
                         type="email"
                         placeholder="hello@example.com"
                         required
-                        className="bg-white dark:bg-neutral-900 border-black/20 dark:border-white/20 focus:border-black dark:focus:border-white text-black dark:text-white"
+                        className="h-10 rounded-lg bg-background border border-border focus-visible:border-foreground text-foreground placeholder:text-muted-foreground transition-colors duration-200"
                      />
                   </div>
 
                   <div>
-                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-black dark:text-white/70 mb-2 block">
+                     <label
+                        htmlFor="contact-subject"
+                        className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground mb-2 block">
                         Project / Subject
                      </label>
                      <Input
+                        id="contact-subject"
                         name="subject"
                         placeholder="Website / App / Other"
                         required
-                        className="bg-white dark:bg-neutral-900 border-black/20 dark:border-white/20 focus:border-black dark:focus:border-white text-black dark:text-white"
+                        className="h-10 rounded-lg bg-background border border-border focus-visible:border-foreground text-foreground placeholder:text-muted-foreground transition-colors duration-200"
                      />
                   </div>
 
                   <div>
-                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-black dark:text-white/70 mb-2 block">
+                     <label
+                        htmlFor="contact-message"
+                        className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground mb-2 block">
                         Additional Details
                      </label>
                      <Textarea
+                        id="contact-message"
                         name="message"
                         placeholder="Tell me more about your project..."
                         required
-                        className="h-32 resize-none bg-white dark:bg-neutral-900 border-black/20 dark:border-white/20 focus:border-black dark:focus:border-white text-black dark:text-white"
+                        className="h-32 resize-none rounded-lg bg-background border border-border focus-visible:border-foreground text-foreground placeholder:text-muted-foreground transition-colors duration-200"
                      />
                   </div>
 
                   <Button
+                     type="submit"
                      disabled={isPending}
-                     className="hover:cursor-pointer group w-full bg-black text-white dark:bg-white dark:text-black h-16 rounded-2xl font-black tracking-[0.2em] hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white border-2 border-black dark:border-white transition-all flex items-center justify-center gap-3 relative overflow-hidden shadow-xl">
-                     <span className="relative z-10 flex items-center gap-2">
-                        {isPending ? "SENDING..." : "SAY HELLO"}
-                        {!isPending && (
-                           <Send
-                              size={16}
-                              className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
-                           />
-                        )}
-                     </span>
-
-                     <div className="absolute inset-0 bg-black/10 dark:bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+                     className="cursor-pointer group w-full h-11 rounded-lg bg-foreground text-background hover:bg-foreground/90 font-mono text-xs uppercase tracking-[0.18em] transition-colors duration-200 active:scale-[0.97] flex items-center justify-center gap-2">
+                     <span>{isPending ? "Sending..." : "Say Hello"}</span>
+                     {!isPending && (
+                        <Send
+                           size={14}
+                           className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        />
+                     )}
                   </Button>
                </form>
             </div>

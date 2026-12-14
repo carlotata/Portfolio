@@ -1,13 +1,13 @@
 "use client";
-import { useState, useEffect, useMemo } from "react";
+
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { BLOG_POSTS } from "@/constants/blog";
 import { Badge } from "@/components/ui/badge";
 import {
    ArrowLeft,
-   BookOpen,
    Search,
-   Menu,
+   SlidersHorizontal,
    Calendar,
    Tag,
    X,
@@ -54,15 +54,21 @@ export function AllPostsContent() {
    const [selectedYear, setSelectedYear] = useState("All");
    const [selectedCategory, setSelectedCategory] = useState("All");
    const [currentPage, setCurrentPage] = useState(1);
-   const [isMounted, setIsMounted] = useState(false);
 
-   useEffect(() => {
-      setIsMounted(true);
-   }, []);
-
-   useEffect(() => {
+   const handleYearChange = (year: string) => {
+      setSelectedYear(year);
       setCurrentPage(1);
-   }, [searchQuery, selectedYear, selectedCategory]);
+   };
+
+   const handleCategoryChange = (category: string) => {
+      setSelectedCategory(category);
+      setCurrentPage(1);
+   };
+
+   const handleSearchChange = (value: string) => {
+      setSearchQuery(value);
+      setCurrentPage(1);
+   };
 
    const { years, categories } = useMemo(() => {
       const y = [
@@ -117,80 +123,78 @@ export function AllPostsContent() {
    };
 
    return (
-      <div className="mx-auto px-8 py-16 max-w-7xl pt-6">
+      <div className="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-24">
          <Link
             href="/blog"
-            className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary mb-12 transition-colors w-fit group">
+            className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-foreground mb-10 transition-colors duration-150 active:scale-[0.97] group">
             <ArrowLeft
-               size={16}
-               className="group-hover:-translate-x-1 transition-transform"
+               size={14}
+               className="transition-transform duration-150 group-hover:-translate-x-0.5"
             />
             Back to Blog Hub
          </Link>
 
-         <div className="space-y-4 mb-12">
-            <div className="flex items-center gap-4 text-primary">
-               <div className="p-3 rounded-2xl bg-primary/10">
-                  <BookOpen size={32} />
-               </div>
-               <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl text-foreground">
-                  All Posts Archive
-               </h1>
-            </div>
-            <p className="text-xl text-muted-foreground max-w-2xl leading-relaxed">
+         <header className="space-y-3 mb-10 border-b border-border pb-8">
+            <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+               Complete Index · {filteredPosts.length}{" "}
+               {filteredPosts.length === 1 ? "Entry" : "Entries"}
+            </span>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground">
+               All Posts Archive
+            </h1>
+            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
                A complete collection of technical logs and academic journeys.
             </p>
-         </div>
+         </header>
 
-         <div className="flex flex-row justify-between items-center gap-2 mb-10">
+         <div className="flex flex-row justify-between items-center gap-3 mb-10">
             <div className="flex items-center gap-2 shrink-0">
                <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                      <Button
-                        className="hover:cursor-pointer h-10 px-3 sm:px-5 rounded-2m border-2 flex gap-2 sm:gap-3">
-                        <Menu size={20} />
-                        <span className="font-bold text-sm sm:text-base">
-                           Filter
-                        </span>
+                        variant="outline"
+                        className="cursor-pointer h-10 px-3.5 rounded-lg border border-border bg-card flex gap-2 transition-colors duration-150 active:scale-[0.97]">
+                        <SlidersHorizontal size={15} />
+                        <span className="font-medium text-sm">Filter</span>
                         <ChevronDown
-                           size={16}
-                           className="opacity-50 hidden sm:block"
+                           size={14}
+                           className="text-muted-foreground hidden sm:block"
                         />
                      </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                      align="start"
-                     className="w-64 rounded-2m p-2">
-                     <DropdownMenuLabel className="flex items-center gap-2 opacity-70">
-                        <Calendar size={14} /> Years
+                     className="w-60 rounded-xl border border-border p-1.5">
+                     <DropdownMenuLabel className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                        <Calendar size={12} /> Years
                      </DropdownMenuLabel>
                      <DropdownMenuItem
-                        onClick={() => setSelectedYear("All")}
-                        className="rounded-lg">
+                        onClick={() => handleYearChange("All")}
+                        className="rounded-lg text-sm">
                         All Years {selectedYear === "All" && "✓"}
                      </DropdownMenuItem>
                      {years.map((year) => (
                         <DropdownMenuItem
                            key={year}
-                           onClick={() => setSelectedYear(year)}
-                           className="rounded-lg">
+                           onClick={() => handleYearChange(year)}
+                           className="rounded-lg font-mono text-xs">
                            {year} {selectedYear === year && "✓"}
                         </DropdownMenuItem>
                      ))}
                      <DropdownMenuSeparator />
-                     <DropdownMenuLabel className="flex items-center gap-2 opacity-70">
-                        <Tag size={14} /> Categories
+                     <DropdownMenuLabel className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                        <Tag size={12} /> Categories
                      </DropdownMenuLabel>
                      <DropdownMenuItem
-                        onClick={() => setSelectedCategory("All")}
-                        className="rounded-lg">
+                        onClick={() => handleCategoryChange("All")}
+                        className="rounded-lg text-sm">
                         All Categories {selectedCategory === "All" && "✓"}
                      </DropdownMenuItem>
                      {categories.map((cat) => (
                         <DropdownMenuItem
                            key={cat}
-                           onClick={() => setSelectedCategory(cat)}
-                           className="capitalize rounded-lg">
+                           onClick={() => handleCategoryChange(cat)}
+                           className="capitalize rounded-lg text-sm">
                            {cat} {selectedCategory === cat && "✓"}
                         </DropdownMenuItem>
                      ))}
@@ -201,46 +205,49 @@ export function AllPostsContent() {
                   <Button
                      variant="ghost"
                      onClick={resetFilters}
-                     className="text-muted-foreground hover:text-destructive h-10 px-2 sm:px-4">
-                     <X size={16} className="sm:mr-2" />
-                     <span className="hidden sm:inline">Clear</span>
+                     className="text-muted-foreground hover:text-foreground h-10 px-2.5 sm:px-3.5 transition-colors duration-150 active:scale-[0.97]">
+                     <X size={14} className="sm:mr-1.5" />
+                     <span className="hidden sm:inline text-sm">Clear</span>
                   </Button>
                )}
             </div>
 
             <Input
                type="text"
-               placeholder="Search..."
+               placeholder="Search posts..."
                value={searchQuery}
-               onChange={(e) => setSearchQuery(e.target.value)}
-               className="flex-1 md:w-96 md:flex-none h-10 rounded-2m border-2 border-muted bg-muted/20 focus:bg-background focus-visible:ring-4 focus-visible:ring-primary/10 focus-visible:border-primary text-sm sm:text-base"
+               onChange={(e) => handleSearchChange(e.target.value)}
+               className="flex-1 md:w-80 md:flex-none h-10 rounded-lg border border-border bg-card focus-visible:ring-1 focus-visible:ring-foreground/20 focus-visible:border-foreground/40 text-sm"
             />
          </div>
 
-         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {!isMounted ? (
-               <div className="h-40 bg-muted/20 animate-pulse rounded-2xl border col-span-2" />
-            ) : paginatedPosts.length > 0 ? (
+         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {paginatedPosts.length > 0 ? (
                paginatedPosts.map((post) => (
-                  <Link key={post.id} href={`/blog/${post.slug}`}>
-                     <article className="group p-6 border-2 border-muted bg-muted/20 hover:bg-background hover:border-primary/50 hover:shadow-lg transition-all rounded-2xl h-full flex flex-col">
-                        <div className="flex flex-col sm:flex-row justify-between items-start mb-2 gap-2">
-                           <h3 className="text-xl font-semibold group-hover:text-primary transition-colors">
+                  <Link
+                     key={post.id}
+                     href={`/blog/${post.slug}`}
+                     className="group block active:scale-[0.99] transition-transform duration-150">
+                     <article className="h-full p-6 border border-border bg-card hover:border-foreground/30 transition-colors duration-200 rounded-xl flex flex-col justify-between">
+                        <div>
+                           <div className="flex items-center justify-between gap-2 mb-3">
+                              <time className="font-mono text-xs text-muted-foreground">
+                                 {post.date}
+                              </time>
+                           </div>
+                           <h3 className="text-lg font-medium tracking-tight text-foreground group-hover:text-muted-foreground transition-colors duration-150 mb-2 leading-snug">
                               {post.title}
                            </h3>
-                           <span className="text-sm text-muted-foreground whitespace-nowrap bg-muted px-2 py-1 rounded-md italic">
-                              {post.date}
-                           </span>
+                           <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed mb-5">
+                              {post.excerpt}
+                           </p>
                         </div>
-                        <p className="text-muted-foreground line-clamp-2 mb-4">
-                           {post.excerpt}
-                        </p>
-                        <div className="flex flex-wrap gap-2 mt-auto">
+                        <div className="flex flex-wrap gap-1.5 mt-auto pt-3 border-t border-border">
                            {post.category.map((cat) => (
                               <Badge
                                  key={cat}
                                  variant="secondary"
-                                 className="capitalize opacity-80">
+                                 className="font-mono text-[11px] font-normal capitalize">
                                  {cat}
                               </Badge>
                            ))}
@@ -249,69 +256,74 @@ export function AllPostsContent() {
                   </Link>
                ))
             ) : (
-               <div className="col-span-full py-24 text-center border-2 border-dashed rounded-3xl bg-muted/5 border-muted-foreground/20">
-                  <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-muted mb-6 text-muted-foreground">
-                     <Search size={40} />
+               <div className="col-span-full py-20 text-center border border-dashed border-border rounded-xl bg-card">
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-secondary mb-4 text-muted-foreground">
+                     <Search size={20} />
                   </div>
-                  <h3 className="text-2xl font-bold mb-2 text-foreground">
+                  <h3 className="text-lg font-medium mb-1 text-foreground">
                      No matches found
                   </h3>
-                  <p className="text-muted-foreground mb-8">
+                  <p className="text-sm text-muted-foreground mb-6">
                      Try adjusting your search or filters.
                   </p>
-                  <Button onClick={resetFilters} className="rounded-full px-8">
+                  <Button
+                     onClick={resetFilters}
+                     className="rounded-full px-6 transition-transform duration-150 active:scale-[0.97]">
                      Reset All
                   </Button>
                </div>
             )}
          </div>
 
-         <Pagination className="mt-10 py-12">
-            <PaginationContent>
-               <PaginationItem>
-                  <PaginationPrevious
-                     href="#"
-                     onClick={(e) => {
-                        e.preventDefault();
-                        if (currentPage > 1) setCurrentPage(currentPage - 1);
-                     }}
-                  />
-               </PaginationItem>
+         {totalPages > 0 && (
+            <Pagination className="mt-12 pt-4">
+               <PaginationContent>
+                  <PaginationItem>
+                     <PaginationPrevious
+                        href="#"
+                        onClick={(e) => {
+                           e.preventDefault();
+                           if (currentPage > 1) setCurrentPage(currentPage - 1);
+                        }}
+                     />
+                  </PaginationItem>
 
-               {getPageNums(currentPage, totalPages).map((p, i) =>
-                  p === "..." ? (
-                     <PaginationItem key={`ellipsis-${i}`}>
-                        <span className="px-3 py-2 text-muted-foreground">
-                           ···
-                        </span>
-                     </PaginationItem>
-                  ) : (
-                     <PaginationItem key={p}>
-                        <PaginationLink
-                           href="#"
-                           isActive={currentPage === p}
-                           onClick={(e) => {
-                              e.preventDefault();
-                              setCurrentPage(p as number);
-                           }}>
-                           {p}
-                        </PaginationLink>
-                     </PaginationItem>
-                  ),
-               )}
+                  {getPageNums(currentPage, totalPages).map((p, i) =>
+                     p === "..." ? (
+                        <PaginationItem key={`ellipsis-${i}`}>
+                           <span className="px-3 py-2 font-mono text-xs text-muted-foreground">
+                              ···
+                           </span>
+                        </PaginationItem>
+                     ) : (
+                        <PaginationItem key={p}>
+                           <PaginationLink
+                              href="#"
+                              isActive={currentPage === p}
+                              className="font-mono text-xs"
+                              onClick={(e) => {
+                                 e.preventDefault();
+                                 setCurrentPage(p as number);
+                              }}>
+                              {p}
+                           </PaginationLink>
+                        </PaginationItem>
+                     ),
+                  )}
 
-               <PaginationItem>
-                  <PaginationNext
-                     href="#"
-                     onClick={(e) => {
-                        e.preventDefault();
-                        if (currentPage < totalPages)
-                           setCurrentPage(currentPage + 1);
-                     }}
-                  />
-               </PaginationItem>
-            </PaginationContent>
-         </Pagination>
+                  <PaginationItem>
+                     <PaginationNext
+                        href="#"
+                        onClick={(e) => {
+                           e.preventDefault();
+                           if (currentPage < totalPages)
+                              setCurrentPage(currentPage + 1);
+                        }}
+                     />
+                  </PaginationItem>
+               </PaginationContent>
+            </Pagination>
+         )}
       </div>
    );
 }

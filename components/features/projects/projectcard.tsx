@@ -1,8 +1,7 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
    Card,
    CardContent,
@@ -30,47 +29,48 @@ interface ProjectCardProps {
 export function ProjectCard({ project, onClick }: ProjectCardProps) {
    return (
       <Card
-         className="group relative flex flex-col w-full h-full overflow-hidden shadow-xl cursor-pointer"
+         className="group relative flex flex-col w-full h-full overflow-hidden rounded-xl border border-border bg-card shadow-none cursor-pointer transition-colors duration-200 hover:border-foreground/30 active:scale-[0.97] py-0 gap-0"
          onClick={onClick}>
-         <div className="relative w-full aspect-4/3 overflow-hidden bg-muted">
-            <div className="absolute py-2 left-2 z-12">
+         <div className="relative w-full aspect-4/3 overflow-hidden bg-secondary border-b border-border">
+            <div className="absolute top-3 left-3 z-10">
                <Badge
                   variant="secondary"
-                  className="bg-background hover:bg-background/90 shadow-xl">
+                  className="font-mono text-[10px] uppercase tracking-wider bg-background/90 text-foreground border border-border rounded-md px-2 py-0.5">
                   {project.category}
                </Badge>
             </div>
 
-            <div className="absolute inset-0 z-10 bg-black/20 transition-colors duration-300 group-hover:bg-transparent" />
             <img
                src={project.image}
                alt={`Screenshot of ${project.title}`}
-               className="w-full h-full object-cover transition-all duration-500 brightness-75 group-hover:brightness-100"
+               className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
             />
          </div>
 
-         <CardHeader className="pb-3">
-            <CardTitle className="line-clamp-1">{project.title}</CardTitle>
-            <CardDescription className="line-clamp-2 min-h-10">
+         <CardHeader className="p-5 pb-3 gap-1.5">
+            <CardTitle className="text-base font-semibold tracking-tight text-foreground line-clamp-1">
+               {project.title}
+            </CardTitle>
+            <CardDescription className="text-sm text-muted-foreground line-clamp-2 min-h-10 leading-relaxed">
                {project.description}
             </CardDescription>
          </CardHeader>
 
          {project.tech && project.tech.length > 0 && (
-            <CardContent className="mt-auto pb-5">
-               <div className="flex flex-wrap gap-3">
+            <CardContent className="mt-auto px-5 pb-4">
+               <div className="flex flex-wrap gap-1.5">
                   {project.tech.slice(0, 3).map((tech, i) => (
                      <Badge
                         key={i}
                         variant="outline"
-                        className="text-xs px-3 py-1 font-normal">
+                        className="font-mono text-[11px] font-normal px-2 py-0.5 rounded-md border-border text-muted-foreground">
                         {tech}
                      </Badge>
                   ))}
                   {project.tech.length > 3 && (
                      <Badge
                         variant="outline"
-                        className="text-xs px-3 py-0 font-normal text-muted-foreground">
+                        className="font-mono text-[11px] font-normal px-2 py-0.5 rounded-md border-border text-muted-foreground">
                         +{project.tech.length - 3}
                      </Badge>
                   )}
@@ -78,11 +78,9 @@ export function ProjectCard({ project, onClick }: ProjectCardProps) {
             </CardContent>
          )}
 
-         <CardFooter className="pt-0">
-            <Button className="w-full group/btn pointer-events-none" size="sm">
-               View Details
-               <ExternalLink className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
-            </Button>
+         <CardFooter className="px-5 py-3.5 border-t border-border flex items-center justify-between text-xs font-mono uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors duration-200">
+            <span>View Details</span>
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
          </CardFooter>
       </Card>
    );

@@ -4,7 +4,7 @@ import { ContactSection } from "@/components/common/contactsection";
 
 export default function HomePage() {
    return (
-      <div id="top">
+      <div id="top" className="bg-background text-foreground">
          <Mainlayout />
          <ProjectShowcase />
          <ContactSection />

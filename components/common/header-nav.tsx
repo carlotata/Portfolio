@@ -2,60 +2,67 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Search } from "lucide-react";
 import { ModeToggle } from "@/components/ui/theme-toggle";
 import MobileMenu from "@/components/common/mobilemenu";
-import { useEffect, useState } from "react";
+
+const navLinks = [
+   { label: "Home", href: "/" },
+   { label: "Blogs", href: "/blog" },
+   { label: "Projects", href: "/projects" },
+   { label: "About Me", href: "/about" },
+];
 
 export default function Navbar() {
    const pathname = usePathname();
-   const [isScrolled, setIsScrolled] = useState(false);
-
-   useEffect(() => {
-      const handleScroll = () => setIsScrolled(window.scrollY > 1);
-      window.addEventListener("scroll", handleScroll);
-      return () => window.removeEventListener("scroll", handleScroll);
-   }, []);
 
    const linkClass = (href: string) =>
-      `text-sm font-medium transition-all duration-300 ease-in-out hover:opacity-70 ${
+      `text-sm transition-colors duration-150 ease-out ${
          pathname === href
-            ? "border-b-2 border-black dark:border-white pb-1"
-            : "border-b-2 border-transparent"
+            ? "text-foreground font-medium"
+            : "text-muted-foreground hover:text-foreground"
       }`;
 
    return (
-      <header className="sticky top-0 z-50 w-full">
-         <div
-            className={`flex transition-all duration-500 ease-in-out ${
-               isScrolled
-                  ? "justify-end px-0"
-                  : "justify-end pr-0 pt-4 sm:pr-6 sm:pt-6"
-            }`}>
-            {/* Desktop Navbar */}
-            <div
-               className={`hidden sm:flex bg-[#8A8A8A] px-8 py-3 items-center gap-6 shadow-lg transition-all duration-500 ease-in-out rounded-bl-[40px]`}>
-               <nav className="flex gap-6 items-center">
-                  <Link href="/" className={linkClass("/")}>
-                     Home
-                  </Link>
-                  <Link href="/blog" className={linkClass("/blog")}>
-                     Blogs
-                  </Link>
-                  <Link href="/projects" className={linkClass("/projects")}>
-                     Projects
-                  </Link>
-                  <Link href="/about" className={linkClass("/about")}>
-                     About Me
-                  </Link>
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/85 backdrop-blur-md">
+         <div className="max-w-5xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between gap-4">
+            <Link
+               href="/"
+               className="text-sm font-semibold tracking-tight text-foreground hover:opacity-80 transition-opacity duration-150">
+               Carl Aviso
+            </Link>
 
-                  <Link href="/contact">
-                     <button className="rounded-sm px-5 py-2 text-xs font-bold uppercase tracking-widest bg-black text-white hover:bg-white hover:cursor-pointer hover:text-black border-2 border-black dark:bg-white dark:text-black dark:border-white dark:hover:bg-black dark:hover:text-white transition-all duration-200">
-                        Contact
-                     </button>
-                  </Link>
+            {/* Desktop Navigation */}
+            <div className="hidden sm:flex items-center gap-6">
+               <nav className="flex items-center gap-6" aria-label="Primary">
+                  {navLinks.map(({ label, href }) => (
+                     <Link key={href} href={href} className={linkClass(href)}>
+                        {label}
+                     </Link>
+                  ))}
                </nav>
-               <ModeToggle />
+
+               <div className="flex items-center gap-3 pl-2 border-l border-border">
+                  <button
+                     type="button"
+                     onClick={() =>
+                        window.dispatchEvent(new Event("open-command-palette"))
+                     }
+                     aria-label="Open command palette"
+                     className="inline-flex items-center gap-1.5 font-mono text-[11px] border border-border rounded-md px-2 py-1 text-muted-foreground hover:text-foreground transition-colors duration-150 active:scale-[0.97]">
+                     <Search size={13} aria-hidden="true" />
+                     <span>⌘K</span>
+                  </button>
+                  <Link
+                     href="/contact"
+                     className="inline-flex items-center justify-center rounded-md px-3.5 py-1.5 text-xs font-medium tracking-wide bg-primary text-primary-foreground hover:bg-primary/90 transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97]">
+                     Contact
+                  </Link>
+                  <ModeToggle />
+               </div>
             </div>
+
+            {/* Mobile Navigation */}
             <MobileMenu />
          </div>
       </header>

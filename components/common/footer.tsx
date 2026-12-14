@@ -1,4 +1,10 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Check, Copy } from "lucide-react";
+
+const EMAIL = "avisojohn040@gmail.com";
 
 const navLinks = [
    { label: "Home", href: "/#top" },
@@ -23,38 +29,78 @@ const socialLinks = [
    },
 ];
 
+function formatManilaTime() {
+   return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Manila",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+   }).format(new Date());
+}
+
 export default function Footer() {
+   const [localTime, setLocalTime] = useState("");
+   const [copied, setCopied] = useState(false);
+
+   useEffect(() => {
+      const update = () => setLocalTime(formatManilaTime());
+      update();
+      const id = window.setInterval(update, 30_000);
+      return () => window.clearInterval(id);
+   }, []);
+
+   const handleCopyEmail = () => {
+      void navigator.clipboard?.writeText(EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+   };
+
    return (
-      <footer className="w-full bg-[#E5E5E5]/60 dark:bg-white/5 backdrop-blur-sm border-t border-black/5 dark:border-white/5 font-sans">
-         <div className="max-w-360 mx-auto px-8 sm:px-12 py-10">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 pb-10 border-b border-black/10 dark:border-white/10">
+      <footer className="w-full border-t border-border bg-background font-sans">
+         <div className="max-w-5xl mx-auto px-6 md:px-10 py-12">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 pb-10 border-b border-border">
                <div>
-                  <p className="text-xl font-black tracking-tighter uppercase text-[#3D3D3D] dark:text-white mb-4">
+                  <p className="text-base font-semibold tracking-tight text-foreground mb-3">
                      John Carl Aviso
                   </p>
-                  <p className="text-sm leading-loose text-[#333333]/70 dark:text-white/40 max-w-xs mb-4 font-medium">
-                     Designer & developer crafting thoughtful digital
+                  <p className="text-sm leading-relaxed text-muted-foreground max-w-xs mb-4">
+                     Designer &amp; developer crafting thoughtful digital
                      experiences. Based in Cebu City, open to remote work
                      worldwide.
                   </p>
-                  <p className="text-xs text-[#333333]/40 dark:text-white/25 leading-loose">
-                     avisojohn040@gmail.com
-                     <br />
-                     +63 9762642154
-                  </p>
+                  <div className="flex flex-col items-start gap-1.5 text-xs text-muted-foreground font-mono">
+                     <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors duration-150 active:scale-[0.97]"
+                        aria-label="Copy email address">
+                        <span>{EMAIL}</span>
+                        {copied ? (
+                           <Check size={12} className="text-foreground shrink-0" />
+                        ) : (
+                           <Copy size={12} className="shrink-0" />
+                        )}
+                     </button>
+                     <span>+63 9762642154</span>
+                     {localTime && (
+                        <span className="font-mono text-xs text-muted-foreground pt-1">
+                           Cebu, PH · {localTime}
+                        </span>
+                     )}
+                  </div>
                </div>
 
                <div>
-                  <p className="text-[10px] tracking-widest uppercase text-[#3D3D3D]/40 dark:text-white/30 font-bold mb-5">
+                  <p className="text-xs tracking-wider uppercase text-muted-foreground font-medium mb-4">
                      Navigate
                   </p>
-                  <ul className="flex flex-col gap-3">
+                  <ul className="flex flex-col gap-2.5">
                      {navLinks.map(({ label, href }) => (
                         <li key={label}>
                            <Link
                               href={href}
                               scroll={true}
-                              className="text-sm font-bold uppercase tracking-widest text-[#3D3D3D]/70 dark:text-white/60 hover:text-black dark:hover:text-white transition-all duration-300 ease-in-out">
+                              className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-150 ease-out">
                               {label}
                            </Link>
                         </li>
@@ -63,22 +109,22 @@ export default function Footer() {
                </div>
 
                <div>
-                  <p className="text-[10px] tracking-widest uppercase text-[#3D3D3D]/40 dark:text-white/30 font-bold mb-5">
+                  <p className="text-xs tracking-wider uppercase text-muted-foreground font-medium mb-4">
                      Connect
                   </p>
-                  <ul className="flex flex-col gap-4">
+                  <ul className="flex flex-col gap-3">
                      {socialLinks.map(({ label, icon, href }) => (
                         <li
                            key={label}
                            className="flex items-center gap-3 group">
-                           <span className="w-7 h-7 rounded-lg bg-[#3D3D3D]/10 dark:bg-white/10 flex items-center justify-center text-[9px] font-bold uppercase tracking-wider text-[#3D3D3D]/50 dark:text-white/30 shrink-0 group-hover:bg-[#3D3D3D] group-hover:text-[#E5E5E5] dark:group-hover:bg-white dark:group-hover:text-black transition-all duration-300">
+                           <span className="w-6 h-6 rounded-md bg-secondary border border-border flex items-center justify-center text-[10px] font-mono uppercase text-muted-foreground shrink-0 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors duration-150 ease-out">
                               {icon}
                            </span>
                            <a
                               href={href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-sm font-bold uppercase tracking-widest text-[#3D3D3D]/70 dark:text-white/60 hover:text-black dark:hover:text-white transition-all duration-300 ease-in-out">
+                              className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-150 ease-out">
                               {label}
                            </a>
                         </li>
@@ -87,9 +133,9 @@ export default function Footer() {
                </div>
             </div>
 
-            <div className="flex justify-between items-center pt-6 text-[11px] font-bold uppercase tracking-widest text-[#3D3D3D]/30 dark:text-white/25">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pt-6 text-xs text-muted-foreground">
                <span>© 2026 CPC. All rights reserved.</span>
-               <span>Designed & built with care.</span>
+               <span>Designed &amp; built with care.</span>
             </div>
          </div>
       </footer>

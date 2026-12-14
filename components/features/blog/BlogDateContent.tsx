@@ -19,7 +19,6 @@ export function BlogDateContent({
    year,
    month,
 }: BlogDateContentProps) {
-
    const availableYears = Array.from(
       new Set(BLOG_POSTS.map((post) => post.date.split("-")[0])),
    ).sort((a, b) => Number(b) - Number(a));
@@ -41,41 +40,41 @@ export function BlogDateContent({
    };
 
    return (
-      <div className="mx-auto px-8 py-24 max-w-6xl">
+      <div className="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-24">
          <Link
             href="/blog"
-            className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary mb-10 transition-colors w-fit group">
+            className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-foreground mb-10 transition-colors duration-150 active:scale-[0.97] group">
             <ArrowLeft
-               size={16}
-               className="group-hover:-translate-x-1 transition-transform"
+               size={14}
+               className="transition-transform duration-150 group-hover:-translate-x-0.5"
             />
             Back to Blog Hub
          </Link>
 
-         <div className="flex flex-col gap-4 mb-12">
-            <div className="flex items-center gap-4 text-purple-500">
-               <div className="p-3 rounded-2xl bg-primary/10">
-                  <Calendar size={32} />
-               </div>
-               <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl capitalize text-foreground">
-                  {year
-                     ? `${getMonthName(month || "1")} ${year}`
-                     : "Time Archive"}
-               </h1>
-            </div>
-            <p className="text-xl text-muted-foreground max-w-2xl">
+         <header className="flex flex-col gap-3 mb-12 border-b border-border pb-8">
+            <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+               Chronological Archive
+            </span>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight capitalize text-foreground">
+               {year
+                  ? month
+                     ? `${getMonthName(month)} ${year}`
+                     : `Year ${year}`
+                  : "Time Archive"}
+            </h1>
+            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
                Technical logs, projects, and insights specifically from{" "}
-               <span className=" font-semibold underline decoration-primary decoration-2 underline-offset-4 text-purple-500">
+               <span className="font-mono text-sm font-medium text-foreground underline decoration-border underline-offset-4">
                   {segments.length > 0 ? segments.join(" / ") : "all dates"}
                </span>
                .
             </p>
-         </div>
+         </header>
 
-         <div className="mb-12 space-y-6">
-            <div className="space-y-4">
-               <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-widest">
-                  <Clock size={14} className=" text-purple-500" />
+         <section className="mb-12 space-y-6">
+            <div className="space-y-3">
+               <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground uppercase tracking-widest">
+                  <Clock size={13} />
                   <span>Select Year</span>
                </div>
                <div className="flex flex-wrap gap-2">
@@ -86,11 +85,7 @@ export function BlogDateContent({
                            <Button
                               variant={active ? "default" : "outline"}
                               size="sm"
-                              className={`hover:cursor-pointer rounded-xl capitalize transition-all ${
-                                 active
-                                    ? "bg-primary shadow-lg shadow-primary/20 hover:bg-primary/90"
-                                    : "hover:border-primary/50 hover:bg-primary/5"
-                              }`}>
+                              className="cursor-pointer rounded-full font-mono text-xs transition-colors duration-150 active:scale-[0.97]">
                               {y}
                            </Button>
                         </Link>
@@ -100,9 +95,9 @@ export function BlogDateContent({
             </div>
 
             {year && (
-               <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                  <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-widest">
-                     <ArrowRight size={14} className=" text-purple-500" />
+               <div className="space-y-3">
+                  <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground uppercase tracking-widest">
+                     <ArrowRight size={13} />
                      <span>Filter by Month</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -116,11 +111,7 @@ export function BlogDateContent({
                               <Button
                                  variant={active ? "default" : "outline"}
                                  size="sm"
-                                 className={`hover:cursor-pointer rounded-xl capitalize transition-all ${
-                                    active
-                                       ? "bg-primary shadow-lg shadow-primary/20 hover:bg-primary/90"
-                                       : "hover:border-primary/50 hover:bg-primary/5"
-                                 }`}>
+                                 className="cursor-pointer rounded-full font-mono text-xs capitalize transition-colors duration-150 active:scale-[0.97]">
                                  {getMonthName(m)}
                               </Button>
                            </Link>
@@ -130,50 +121,45 @@ export function BlogDateContent({
                         <Button
                            variant="ghost"
                            size="sm"
-                           className="hover:cursor-pointer text-muted-foreground hover:text-primary rounded-xl">
+                           className="cursor-pointer font-mono text-xs text-muted-foreground hover:text-foreground rounded-full transition-colors duration-150 active:scale-[0.97]">
                            Clear Month
                         </Button>
                      </Link>
                   </div>
                </div>
             )}
-         </div>
+         </section>
 
-         <div className="grid gap-6 md:grid-cols-2">
+         <div className="grid gap-4 md:grid-cols-2">
             {filteredPosts.length > 0 ? (
                filteredPosts.map((post) => (
                   <Link
                      key={post.id}
                      href={`/blog/${post.slug}`}
-                     className="group">
-                     <article className="h-full p-6 border-2 border-muted bg-muted/20 group-hover:bg-card group-hover:border-primary/50 group-hover:shadow-2xl group-hover:-translate-y-1 transition-all duration-300 rounded-3xl flex flex-col justify-between">
+                     className="group block transition-transform duration-150 active:scale-[0.99]">
+                     <article className="h-full p-6 border border-border bg-card group-hover:border-foreground/30 transition-colors duration-200 rounded-xl flex flex-col justify-between">
                         <div>
-                           <div className="flex justify-between items-start mb-4">
-                              <time
-                                 className={`text-xs font-bold px-3 py-1 rounded-lg border transition-colors ${
-                                    post.date.startsWith(year || "")
-                                       ? "bg-primary text-primary-foreground border-primary"
-                                       : "bg-background text-muted-foreground"
-                                 }`}>
+                           <div className="flex justify-between items-start mb-3">
+                              <time className="font-mono text-xs text-muted-foreground">
                                  {post.date}
                               </time>
                            </div>
 
-                           <h3 className="text-2xl font-bold group-hover:text-primary transition-colors mb-3 leading-tight">
+                           <h3 className="text-lg font-medium tracking-tight text-foreground group-hover:text-muted-foreground transition-colors duration-150 mb-2 leading-snug">
                               {post.title}
                            </h3>
 
-                           <p className="text-muted-foreground line-clamp-2 mb-6 text-base leading-relaxed">
+                           <p className="text-sm text-muted-foreground line-clamp-2 mb-5 leading-relaxed">
                               {post.excerpt}
                            </p>
                         </div>
 
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-1.5 pt-3 border-t border-border">
                            {post.category.map((cat) => (
                               <Badge
                                  key={cat}
                                  variant="secondary"
-                                 className="capitalize px-3 py-1 transition-colors bg-secondary/50 group-hover:bg-primary/10 group-hover:text-primary">
+                                 className="font-mono text-[11px] font-normal capitalize">
                                  {cat}
                               </Badge>
                            ))}
@@ -182,18 +168,18 @@ export function BlogDateContent({
                   </Link>
                ))
             ) : (
-               <div className="col-span-full py-24 text-center border-2 border-dashed rounded-3xl bg-muted/5 border-muted-foreground/20">
-                  <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-muted mb-6 text-muted-foreground">
-                     <Calendar size={40} />
+               <div className="col-span-full py-20 text-center border border-dashed border-border rounded-xl bg-card">
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-secondary mb-4 text-muted-foreground">
+                     <Calendar size={20} />
                   </div>
-                  <h3 className="text-2xl font-bold mb-2 text-foreground">
+                  <h3 className="text-lg font-medium mb-1 text-foreground">
                      No matches found
                   </h3>
-                  <p className="text-muted-foreground mb-8 text-lg">
-                     We couldn't find any posts for this date selection.
+                  <p className="text-sm text-muted-foreground mb-6">
+                     We couldn&apos;t find any posts for this date selection.
                   </p>
                   <Link href="/blog/date" scroll={false}>
-                     <Button className="rounded-full px-8 font-bold">
+                     <Button className="rounded-full px-6 transition-transform duration-150 active:scale-[0.97]">
                         Reset Filters
                      </Button>
                   </Link>

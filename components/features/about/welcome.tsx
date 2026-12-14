@@ -1,89 +1,86 @@
 "use client";
-import { Button } from "@/components/ui/button";
+
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { Download } from "lucide-react";
+
+const EASE: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
 export function Welcome() {
    const statsRef = useRef<HTMLDivElement>(null);
    const isInView = useInView(statsRef, { once: true });
    const [projectsCount, setProjectsCount] = useState(0);
-   const [loaded, setLoaded] = useState(false); 
+   const [loaded, setLoaded] = useState(false);
 
-   // Animate projects count
    useEffect(() => {
-      if (isInView) {
-         let start = 0;
-         const end = 20;
-         const duration = 1200;
-         const stepTime = Math.abs(Math.floor(duration / end));
-         const timer = setInterval(() => {
-            start += 1;
-            setProjectsCount(start);
-            if (start === end) clearInterval(timer);
-         }, stepTime);
-      }
+      if (!isInView) return;
+      let start = 0;
+      const end = 20;
+      const duration = 800;
+      const stepTime = Math.max(Math.floor(duration / end), 20);
+      const timer = setInterval(() => {
+         start += 1;
+         setProjectsCount(start);
+         if (start >= end) clearInterval(timer);
+      }, stepTime);
+      return () => clearInterval(timer);
    }, [isInView]);
 
    return (
-      <section className="py-20 px-4 sm:px-10 max-w-6xl mx-auto overflow-hidden">
-         <div className="flex flex-col md:flex-row items-center justify-between gap-32 md:gap-40">
-
+      <section className="max-w-5xl mx-auto px-6 md:px-10 pt-28 pb-16 md:pt-36 md:pb-20">
+         <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-10 md:gap-16">
             <motion.div
-               initial={{ opacity: 0, x: -50 }}
-               animate={{ opacity: 1, x: 0 }}
-               transition={{ duration: 0.8, ease: "easeOut" }}
-               className="relative w-75 h-95 md:w-105 md:h-125 shrink-0">
-               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-75 h-75 md:w-105 md:h-105 bg-muted rounded-full z-0" />
-
-               <div className="absolute inset-0 z-10">
+               initial={{ opacity: 0, y: 12 }}
+               animate={{ opacity: 1, y: 0 }}
+               transition={{ duration: 0.25, ease: EASE }}
+               className="md:col-span-5">
+               <div className="relative w-full aspect-4/5 max-w-sm mx-auto rounded-lg border border-border bg-secondary overflow-hidden">
                   {!loaded && (
-                     <div className="absolute inset-0 bg-muted animate-pulse rounded-full" />
+                     <div className="absolute inset-0 bg-secondary animate-pulse" />
                   )}
 
                   <Image
                      src="/additionals/aboutmenormal.png"
-                     alt="Profile photo"
+                     alt="Carl Aviso profile photo"
                      fill
-                     className={`object-contain object-bottom drop-shadow-md dark:hidden transition-opacity duration-500 ${
+                     className={`object-contain object-bottom dark:hidden transition-opacity duration-200 ${
                         loaded ? "opacity-100" : "opacity-0"
                      }`}
-                     onLoadingComplete={() => setLoaded(true)}
+                     onLoad={() => setLoaded(true)}
                   />
 
                   <Image
                      src="/additionals/aboutmeabnormal.png"
-                     alt="Profile photo"
+                     alt="Carl Aviso profile photo"
                      fill
-                     className={`object-contain object-bottom drop-shadow-md hidden dark:block transition-opacity duration-500 ${
+                     className={`object-contain object-bottom hidden dark:block transition-opacity duration-200 ${
                         loaded ? "opacity-100" : "opacity-0"
                      }`}
-                     onLoadingComplete={() => setLoaded(true)}
+                     onLoad={() => setLoaded(true)}
                   />
                </div>
             </motion.div>
 
             <motion.div
-               initial={{ opacity: 0, x: 50 }}
-               animate={{ opacity: 1, x: 0 }}
-               transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
-               className="flex-1 flex flex-col items-center md:items-start text-center md:text-left z-10 w-full">
-               <p className="text-[10.5px] font-medium tracking-[0.2em] uppercase text-muted-foreground mb-4">
-                  WHO AM I?
+               initial={{ opacity: 0, y: 12 }}
+               animate={{ opacity: 1, y: 0 }}
+               transition={{ duration: 0.25, delay: 0.08, ease: EASE }}
+               className="md:col-span-7 flex flex-col items-start">
+               <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-3">
+                  Who Am I
                </p>
 
-               <h1
-                  className="text-6xl md:text-7xl lg:text-[7.5rem] font-semibold leading-[1.05] tracking-tight text-foreground mb-3 uppercase"
-                  style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-                  Carl <br />
-                  <em className="font-normal italic">Aviso</em>
+               <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold leading-[1.05] tracking-tight text-foreground mb-3">
+                  Carl Aviso
                </h1>
 
-               <p className="text-sm md:text-base font-light tracking-widest uppercase text-muted-foreground mb-12 border-b border-foreground inline-block">
-                  Designer/Developer&nbsp;&middot;&nbsp;Cebu City, PH
+               <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground pb-4 mb-6 border-b border-border w-full">
+                  Designer / Developer · Cebu City, PH
                </p>
 
-               <p className="text-[14.5px] leading-[1.8] text-muted-foreground max-w-100 mb-8 mx-auto md:mx-0">
+               <p className="text-sm sm:text-base leading-relaxed text-muted-foreground max-w-xl mb-6">
                   I build{" "}
                   <strong className="text-foreground font-medium">
                      clean, performant web applications
@@ -93,79 +90,44 @@ export function Welcome() {
                   functional — but genuinely great to use.
                </p>
 
-               <div className="w-fit rounded-sm flex items-center gap-2.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-700 px-4 py-2 text-[12px] font-medium text-emerald-700 dark:text-emerald-400 mb-8 mx-auto md:mx-0">
-                  <span className="relative flex h-2 w-2 shrink-0">
-                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </span>
-                  Open to opportunities
+               <div className="inline-flex items-center gap-2 rounded border border-border bg-secondary px-3 py-1.5 font-mono text-xs text-foreground mb-8">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span>Open to opportunities</span>
                </div>
 
-               <div className="flex flex-row items-center gap-4 w-full sm:w-auto justify-center md:justify-start">
-                  <motion.a
-                     whileHover={{ scale: 1.05 }}
-                     whileTap={{ scale: 0.95 }}
+               <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                  <a
                      href="/additionals/Resume-CarlAviso.pdf"
                      download="Resume-CarlAviso.pdf"
-                     className="flex items-center justify-center gap-2 bg-black text-white border-2 border-black hover:bg-white hover:text-black rounded-none shadow-none w-40 h-12 uppercase text-xs tracking-widest font-semibold transition-all duration-150">
-                     <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="13"
-                        height="13"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="stroke-current">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="7 10 12 15 17 10" />
-                        <line x1="12" y1="15" x2="12" y2="3" />
-                     </svg>
-                     Download CV
-                  </motion.a>
+                     className="inline-flex items-center justify-center gap-2 rounded-md border border-foreground bg-foreground text-background px-5 py-2.5 text-sm font-medium transition-colors transition-transform duration-200 hover:bg-foreground/90 active:scale-[0.97]">
+                     <Download className="h-4 w-4" />
+                     <span>Download CV</span>
+                  </a>
 
-                  <motion.a
-                     whileHover={{ scale: 1.05 }}
-                     whileTap={{ scale: 0.95 }}
+                  <Link
                      href="/contact"
-                     className="flex items-center justify-center gap-2 bg-transparent text-foreground border-2 border-foreground hover:bg-foreground hover:text-background rounded-none shadow-none w-40 h-12 uppercase text-xs tracking-widest font-semibold transition-all duration-150">
+                     className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-card text-foreground px-5 py-2.5 text-sm font-medium transition-colors transition-transform duration-200 hover:bg-secondary active:scale-[0.97]">
                      Get in Touch
-                  </motion.a>
+                  </Link>
                </div>
 
                <div
                   ref={statsRef}
-                  className="flex flex-row gap-8 mt-10 pt-2 border-t border-border/30 w-full max-w-100 mx-auto md:mx-0 justify-center md:justify-start">
-                  <div className="border-r border-border/30 pr-8">
-                     <p
-                        className="text-3xl font-semibold leading-none text-foreground mb-1"
-                        style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-                        <motion.span
-                           initial={{ opacity: 0, y: 20 }}
-                           animate={{ opacity: 1, y: 0 }}
-                           transition={{ delay: 0.2, duration: 0.5 }}>
-                           3rd Year
-                        </motion.span>
+                  className="grid grid-cols-2 gap-8 mt-10 pt-6 border-t border-border w-full max-w-sm">
+                  <div className="border-r border-border pr-6">
+                     <p className="text-2xl sm:text-3xl font-semibold tracking-tight leading-none text-foreground mb-1.5">
+                        4th Year
                      </p>
-                     <p className="text-[10.5px] tracking-widest uppercase text-muted-foreground">
-                        College.
+                     <p className="font-mono text-[11px] tracking-wider uppercase text-muted-foreground">
+                        Graduating BSIT
                      </p>
                   </div>
 
                   <div>
-                     <p
-                        className="text-3xl font-semibold leading-none text-foreground mb-1"
-                        style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-                        <motion.span
-                           initial={{ opacity: 0, y: 20 }}
-                           animate={{ opacity: 1, y: 0 }}
-                           transition={{ delay: 0.4, duration: 0.5 }}>
-                           {projectsCount}+
-                        </motion.span>
+                     <p className="text-2xl sm:text-3xl font-semibold tracking-tight leading-none text-foreground tabular-nums mb-1.5">
+                        {projectsCount}+
                      </p>
-                     <p className="text-[10.5px] tracking-widest uppercase text-muted-foreground">
+                     <p className="font-mono text-[11px] tracking-wider uppercase text-muted-foreground">
                         Projects
                      </p>
                   </div>

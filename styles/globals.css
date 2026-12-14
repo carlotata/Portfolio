@@ -48,71 +48,72 @@
 
 :root {
    --radius: 0.625rem;
-   --background: oklch(1 0 0);
-   --foreground: oklch(0.145 0 0);
-   --card: oklch(1 0 0);
-   --card-foreground: oklch(0.145 0 0);
-   --popover: oklch(1 0 0);
-   --popover-foreground: oklch(0.145 0 0);
-   --primary: oklch(0.205 0 0);
-   --primary-foreground: oklch(0.985 0 0);
-   --secondary: oklch(0.97 0 0);
-   --secondary-foreground: oklch(0.205 0 0);
-   --muted: oklch(0.97 0 0);
-   --muted-foreground: oklch(0.556 0 0);
-   --accent: oklch(0.97 0 0);
-   --accent-foreground: oklch(0.205 0 0);
+   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+   --background: #F9F9F7;
+   --foreground: #111110;
+   --card: #FFFFFF;
+   --card-foreground: #111110;
+   --popover: #FFFFFF;
+   --popover-foreground: #111110;
+   --primary: #111110;
+   --primary-foreground: #F9F9F7;
+   --secondary: #F2F1EE;
+   --secondary-foreground: #111110;
+   --muted: #F2F1EE;
+   --muted-foreground: #666560;
+   --accent: #ECEBE6;
+   --accent-foreground: #111110;
    --destructive: oklch(0.577 0.245 27.325);
-   --border: oklch(0.922 0 0);
-   --input: oklch(0.922 0 0);
-   --ring: oklch(0.708 0 0);
+   --border: #E4E3DE;
+   --input: #E4E3DE;
+   --ring: #111110;
    --chart-1: oklch(0.646 0.222 41.116);
    --chart-2: oklch(0.6 0.118 184.704);
    --chart-3: oklch(0.398 0.07 227.392);
    --chart-4: oklch(0.828 0.189 84.429);
    --chart-5: oklch(0.769 0.188 70.08);
-   --sidebar: oklch(0.985 0 0);
-   --sidebar-foreground: oklch(0.145 0 0);
-   --sidebar-primary: oklch(0.205 0 0);
-   --sidebar-primary-foreground: oklch(0.985 0 0);
-   --sidebar-accent: oklch(0.97 0 0);
-   --sidebar-accent-foreground: oklch(0.205 0 0);
-   --sidebar-border: oklch(0.922 0 0);
-   --sidebar-ring: oklch(0.708 0 0);
+   --sidebar: #F9F9F7;
+   --sidebar-foreground: #111110;
+   --sidebar-primary: #111110;
+   --sidebar-primary-foreground: #F9F9F7;
+   --sidebar-accent: #ECEBE6;
+   --sidebar-accent-foreground: #111110;
+   --sidebar-border: #E4E3DE;
+   --sidebar-ring: #111110;
 }
 
 .dark {
-   --background: oklch(0.145 0 0);
-   --foreground: oklch(0.985 0 0);
-   --card: oklch(0.205 0 0);
-   --card-foreground: oklch(0.985 0 0);
-   --popover: oklch(0.205 0 0);
-   --popover-foreground: oklch(0.985 0 0);
-   --primary: oklch(0.922 0 0);
-   --primary-foreground: oklch(0.205 0 0);
-   --secondary: oklch(0.269 0 0);
-   --secondary-foreground: oklch(0.985 0 0);
-   --muted: oklch(0.269 0 0);
-   --muted-foreground: oklch(0.708 0 0);
-   --accent: oklch(0.269 0 0);
-   --accent-foreground: oklch(0.985 0 0);
+   --background: #0C0C0C;
+   --foreground: #F2F2EF;
+   --card: #141414;
+   --card-foreground: #F2F2EF;
+   --popover: #141414;
+   --popover-foreground: #F2F2EF;
+   --primary: #F2F2EF;
+   --primary-foreground: #0C0C0C;
+   --secondary: #1A1A18;
+   --secondary-foreground: #F2F2EF;
+   --muted: #1A1A18;
+   --muted-foreground: #8E8D88;
+   --accent: #1E1E1C;
+   --accent-foreground: #F2F2EF;
    --destructive: oklch(0.704 0.191 22.216);
-   --border: oklch(1 0 0 / 10%);
-   --input: oklch(1 0 0 / 15%);
-   --ring: oklch(0.556 0 0);
+   --border: #232321;
+   --input: #232321;
+   --ring: #F2F2EF;
    --chart-1: oklch(0.488 0.243 264.376);
    --chart-2: oklch(0.696 0.17 162.48);
    --chart-3: oklch(0.769 0.188 70.08);
    --chart-4: oklch(0.627 0.265 303.9);
    --chart-5: oklch(0.645 0.246 16.439);
-   --sidebar: oklch(0.205 0 0);
-   --sidebar-foreground: oklch(0.985 0 0);
-   --sidebar-primary: oklch(0.488 0.243 264.376);
-   --sidebar-primary-foreground: oklch(0.985 0 0);
-   --sidebar-accent: oklch(0.269 0 0);
-   --sidebar-accent-foreground: oklch(0.985 0 0);
-   --sidebar-border: oklch(1 0 0 / 10%);
-   --sidebar-ring: oklch(0.556 0 0);
+   --sidebar: #141414;
+   --sidebar-foreground: #F2F2EF;
+   --sidebar-primary: #F2F2EF;
+   --sidebar-primary-foreground: #0C0C0C;
+   --sidebar-accent: #1E1E1C;
+   --sidebar-accent-foreground: #F2F2EF;
+   --sidebar-border: #232321;
+   --sidebar-ring: #F2F2EF;
 }
 
 @layer base {
@@ -125,5 +126,25 @@
 }
 
 html {
-  scroll-behavior: smooth;
+   scroll-behavior: smooth;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+   animation: none;
+   mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   html {
+      scroll-behavior: auto;
+   }
+   *,
+   *::before,
+   *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+   }
 }
