@@ -32,9 +32,9 @@ export function GuestChrome({ children }: GuestChromeProps) {
             ) : (
                <motion.div
                   key={pathname}
-                  initial={{ clipPath: "inset(0 0 100% 0)" }}
-                  animate={{ clipPath: "inset(0 0 0% 0)" }}
-                  transition={{ duration: 0.34, ease: WIPE_EASE }}>
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.16, ease: WIPE_EASE }}>
                   {children}
                </motion.div>
             )}
