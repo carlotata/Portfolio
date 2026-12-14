@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
 import fs from "fs";
 import path from "path";
 
@@ -54,6 +56,27 @@ setInterval(() => {
    }
 }, RATE_LIMIT_WINDOW_MS);
 
+const upstashRedis =
+   process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+      ? Redis.fromEnv()
+      : null;
+
+const upstashBurstLimiter = upstashRedis
+   ? new Ratelimit({
+        redis: upstashRedis,
+        limiter: Ratelimit.fixedWindow(1, "2 s"),
+        prefix: "portfolio:chat:burst",
+     })
+   : null;
+
+const upstashWindowLimiter = upstashRedis
+   ? new Ratelimit({
+        redis: upstashRedis,
+        limiter: Ratelimit.slidingWindow(USER_RATE_LIMIT, "60 s"),
+        prefix: "portfolio:chat:window",
+     })
+   : null;
+
 interface GeminiContentPart {
    role: "user" | "model";
    parts: { text: string }[];
@@ -75,7 +98,7 @@ function isValidHistoryItem(item: unknown): item is HistoryItem {
    );
 }
 
-function checkRateLimit(ip: string): {
+function checkInMemoryRateLimit(ip: string): {
    limited: boolean;
    retryAfterSec?: number;
    message?: string;
@@ -115,6 +138,49 @@ function checkRateLimit(ip: string): {
    entry.count += 1;
    entry.lastRequest = now;
    return { limited: false };
+}
+
+async function checkRateLimit(ip: string): Promise<{
+   limited: boolean;
+   retryAfterSec?: number;
+   message?: string;
+}> {
+   if (upstashBurstLimiter && upstashWindowLimiter) {
+      try {
+         const burst = await upstashBurstLimiter.limit(ip);
+         if (!burst.success) {
+            const retryAfterSec = Math.max(
+               1,
+               Math.ceil((burst.reset - Date.now()) / 1000),
+            );
+            return {
+               limited: true,
+               retryAfterSec,
+               message: "Please wait a moment before sending another message.",
+            };
+         }
+
+         const window = await upstashWindowLimiter.limit(ip);
+         if (!window.success) {
+            const retryAfterSec = Math.max(
+               1,
+               Math.ceil((window.reset - Date.now()) / 1000),
+            );
+            return {
+               limited: true,
+               retryAfterSec,
+               message:
+                  "You're sending messages too fast. Please wait a minute.",
+            };
+         }
+
+         return { limited: false };
+      } catch {
+         // Fall back to in-memory limiter if Upstash is temporarily unreachable
+      }
+   }
+
+   return checkInMemoryRateLimit(ip);
 }
 
 async function fetchGeminiStream(
@@ -232,7 +298,7 @@ export async function POST(req: NextRequest) {
    const ip =
       req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
 
-   const rateCheck = checkRateLimit(ip);
+   const rateCheck = await checkRateLimit(ip);
    if (rateCheck.limited) {
       return NextResponse.json(
          {

@@ -8,7 +8,6 @@ const EMAIL = "avisojohn040@gmail.com";
 
 const navLinks = [
    { label: "Home", href: "/#top" },
-   { label: "Blogs", href: "/blog" },
    { label: "Projects", href: "/projects" },
    { label: "About Me", href: "/about" },
    { label: "Contact", href: "/contact" },

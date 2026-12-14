@@ -14,8 +14,7 @@ const navLinks = [
    { index: "01", label: "Home", href: "/" },
    { index: "02", label: "About", href: "/about" },
    { index: "03", label: "Projects", href: "/projects" },
-   { index: "04", label: "Blog", href: "/blog" },
-   { index: "05", label: "Contact", href: "/contact" },
+   { index: "04", label: "Contact", href: "/contact" },
 ];
 
 const DRAWER_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];

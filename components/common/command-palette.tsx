@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
-   BookOpen,
    Check,
    Copy,
    CornerDownLeft,
@@ -107,14 +106,6 @@ export function CommandPalette() {
             keywords: "projects work portfolio case studies",
             icon: FolderKanban,
             onSelect: () => navigate("/projects"),
-         },
-         {
-            id: "nav-blog",
-            label: "Blog",
-            group: "Navigation",
-            keywords: "blog posts articles writing",
-            icon: BookOpen,
-            onSelect: () => navigate("/blog"),
          },
          {
             id: "nav-contact",

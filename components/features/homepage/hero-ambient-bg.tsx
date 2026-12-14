@@ -7,12 +7,36 @@ interface HeroAmbientBgProps {
    className?: string;
 }
 
+interface Ripple {
+   x: number;
+   y: number;
+   radius: number;
+   maxRadius: number;
+   alpha: number;
+   initialAlpha: number;
+}
+
+const MAX_RIPPLES = 16;
+const WAVEFRONT_HALF_WIDTH = 42;
+const RIPPLE_SPEED = 7.5;
+
 export function HeroAmbientBg({
    className = "absolute inset-0 pointer-events-none -z-10",
 }: HeroAmbientBgProps) {
    const canvasRef = useRef<HTMLCanvasElement>(null);
    const { resolvedTheme } = useTheme();
    const themeRef = useRef<string | undefined>(resolvedTheme);
+   const ripplesRef = useRef<Ripple[]>(
+      Array.from({ length: MAX_RIPPLES }, () => ({
+         x: 0,
+         y: 0,
+         radius: 0,
+         maxRadius: 420,
+         alpha: 0,
+         initialAlpha: 1,
+      }))
+   );
+   const rippleWriteIdxRef = useRef(0);
 
    useEffect(() => {
       themeRef.current = resolvedTheme;
@@ -33,6 +57,7 @@ export function HeroAmbientBg({
       let height = 0;
       let dpr = 1;
       let rafId: number | null = null;
+      let isVisible = true;
 
       // Spring-smoothed pointer coordinates in canvas CSS pixels
       const pointer = {
@@ -51,6 +76,25 @@ export function HeroAmbientBg({
 
       const getInkRgb = () =>
          themeRef.current === "dark" ? "242, 242, 239" : "17, 17, 16";
+
+      const pushRipple = (
+         clientX: number,
+         clientY: number,
+         maxRadius = 420,
+         initialAlpha = 1
+      ) => {
+         if (prefersReducedMotion) return;
+         const rect = canvas.getBoundingClientRect();
+         const slot = ripplesRef.current[rippleWriteIdxRef.current];
+         slot.x = clientX - rect.left;
+         slot.y = clientY - rect.top;
+         slot.radius = 0;
+         slot.maxRadius = maxRadius;
+         slot.alpha = initialAlpha;
+         slot.initialAlpha = initialAlpha;
+         rippleWriteIdxRef.current =
+            (rippleWriteIdxRef.current + 1) % MAX_RIPPLES;
+      };
 
       const drawFrame = (timeMs: number, staticMode: boolean) => {
          if (width === 0 || height === 0) return;
@@ -111,6 +155,40 @@ export function HeroAmbientBg({
                         alpha += boostAlpha * eased;
                      }
                   }
+
+                  // Bee & pointerdown ripple wavefront displacement & glow
+                  const ripples = ripplesRef.current;
+                  for (let r = 0; r < MAX_RIPPLES; r++) {
+                     const ripple = ripples[r];
+                     if (ripple.alpha <= 0.005) continue;
+
+                     const rdx = x - ripple.x;
+                     const rdy = y - ripple.y;
+                     const minR = Math.max(0, ripple.radius - WAVEFRONT_HALF_WIDTH);
+                     const maxR = ripple.radius + WAVEFRONT_HALF_WIDTH;
+                     const distSq = rdx * rdx + rdy * rdy;
+
+                     if (distSq >= minR * minR && distSq <= maxR * maxR) {
+                        const dist = Math.sqrt(distSq);
+                        const bandDist = Math.abs(dist - ripple.radius);
+                        if (bandDist < WAVEFRONT_HALF_WIDTH) {
+                           const falloff = 1 - bandDist / WAVEFRONT_HALF_WIDTH;
+                           const eased = falloff * falloff * ripple.alpha;
+
+                           const push = eased * 4.5;
+                           const invDist = dist > 0.001 ? 1 / dist : 0;
+                           x += rdx * invDist * push;
+                           y += rdy * invDist * push - eased * 3.0;
+
+                           radius = Math.max(
+                              radius,
+                              BASE_RADIUS +
+                                 (MAX_LIFT_RADIUS - BASE_RADIUS) * eased
+                           );
+                           alpha += boostAlpha * eased;
+                        }
+                     }
+                  }
                }
 
                ctx.beginPath();
@@ -152,17 +230,40 @@ export function HeroAmbientBg({
             pointer.strength += (0 - pointer.strength) * 0.08;
          }
 
+         // Expand and fade active ripples
+         const ripples = ripplesRef.current;
+         for (let r = 0; r < MAX_RIPPLES; r++) {
+            const ripple = ripples[r];
+            if (ripple.alpha <= 0) continue;
+            ripple.radius += RIPPLE_SPEED;
+            if (ripple.radius >= ripple.maxRadius) {
+               ripple.alpha = 0;
+            } else {
+               ripple.alpha =
+                  ripple.initialAlpha * (1 - ripple.radius / ripple.maxRadius);
+            }
+         }
+
          drawFrame(now, false);
          rafId = window.requestAnimationFrame(tick);
       };
 
       const startLoop = () => {
-         if (rafId !== null) window.cancelAnimationFrame(rafId);
-         if (prefersReducedMotion) {
+         if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
             rafId = null;
+         }
+         if (prefersReducedMotion) {
             drawFrame(0, true);
-         } else {
+         } else if (isVisible) {
             rafId = window.requestAnimationFrame(tick);
+         }
+      };
+
+      const stopLoop = () => {
+         if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
          }
       };
 
@@ -190,6 +291,26 @@ export function HeroAmbientBg({
          pointer.active = false;
       };
 
+      const handlePointerDown = (e: PointerEvent) => {
+         const rect = canvas.getBoundingClientRect();
+         const relX = e.clientX - rect.left;
+         const relY = e.clientY - rect.top;
+         if (
+            relX >= 0 &&
+            relX <= rect.width &&
+            relY >= 0 &&
+            relY <= rect.height
+         ) {
+            pushRipple(e.clientX, e.clientY, 280, 0.72);
+         }
+      };
+
+      const handleBeeRipple = (e: Event) => {
+         const customEvent = e as CustomEvent<{ x: number; y: number }>;
+         if (!customEvent.detail) return;
+         pushRipple(customEvent.detail.x, customEvent.detail.y, 420, 1);
+      };
+
       const handleMotionChange = (e: MediaQueryListEvent) => {
          prefersReducedMotion = e.matches;
          startLoop();
@@ -201,16 +322,38 @@ export function HeroAmbientBg({
       const resizeObserver = new ResizeObserver(() => resize());
       resizeObserver.observe(canvas);
 
+      const intersectionObserver = new IntersectionObserver(
+         (entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            isVisible = entry.isIntersecting;
+            if (isVisible) {
+               if (rafId === null) startLoop();
+            } else {
+               stopLoop();
+            }
+         },
+         { threshold: 0 }
+      );
+      intersectionObserver.observe(canvas);
+
       window.addEventListener("pointermove", handlePointerMove, {
          passive: true,
       });
+      window.addEventListener("pointerdown", handlePointerDown, {
+         passive: true,
+      });
+      window.addEventListener("bee-ripple", handleBeeRipple);
       document.addEventListener("pointerleave", handlePointerLeave);
       reducedMotionQuery.addEventListener("change", handleMotionChange);
 
       return () => {
-         if (rafId !== null) window.cancelAnimationFrame(rafId);
+         stopLoop();
          resizeObserver.disconnect();
+         intersectionObserver.disconnect();
          window.removeEventListener("pointermove", handlePointerMove);
+         window.removeEventListener("pointerdown", handlePointerDown);
+         window.removeEventListener("bee-ripple", handleBeeRipple);
          document.removeEventListener("pointerleave", handlePointerLeave);
          reducedMotionQuery.removeEventListener("change", handleMotionChange);
       };
