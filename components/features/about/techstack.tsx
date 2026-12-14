@@ -186,7 +186,7 @@ export function TechStack() {
                      className="flex-1 h-px bg-border origin-left"
                   />
                </div>
-               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                   {TECH_CORE.map((t) => (
                      <TechItem
                         key={t.name}
@@ -209,7 +209,7 @@ export function TechStack() {
                      className="flex-1 h-px bg-border origin-left"
                   />
                </div>
-               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                   {TECH_TOOLS.map((t) => (
                      <TechItem
                         key={t.name}

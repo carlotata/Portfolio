@@ -29,7 +29,7 @@ interface ProjectCardProps {
 export function ProjectCard({ project, onClick }: ProjectCardProps) {
    return (
       <Card
-         className="group relative flex flex-col w-full h-full overflow-hidden rounded-xl border border-border bg-card shadow-none cursor-pointer transition-colors duration-200 hover:border-foreground/30 active:scale-[0.97] py-0 gap-0"
+         className="group relative flex flex-col w-full h-full overflow-hidden rounded-xl border border-border bg-card shadow-none cursor-pointer transition-[transform,border-color] duration-200 ease-out [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-foreground/35 active:scale-[0.97] py-0 gap-0"
          onClick={onClick}>
          <div className="relative w-full aspect-4/3 overflow-hidden bg-secondary border-b border-border">
             <div className="absolute top-3 left-3 z-10">
@@ -43,7 +43,7 @@ export function ProjectCard({ project, onClick }: ProjectCardProps) {
             <img
                src={project.image}
                alt={`Screenshot of ${project.title}`}
-               className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+               className="w-full h-full object-cover transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:scale-[1.03]"
             />
          </div>
 
@@ -78,9 +78,11 @@ export function ProjectCard({ project, onClick }: ProjectCardProps) {
             </CardContent>
          )}
 
-         <CardFooter className="px-5 py-3.5 border-t border-border flex items-center justify-between text-xs font-mono uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors duration-200">
-            <span>View Details</span>
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+         <CardFooter className="px-5 py-3.5 border-t border-border flex items-center justify-between text-xs font-mono uppercase tracking-wider text-muted-foreground [@media(hover:hover)]:group-hover:text-foreground transition-colors duration-200 ease-out">
+            <span className="relative after:absolute after:left-0 after:-bottom-0.5 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-foreground after:transition-transform after:duration-200 after:ease-out [@media(hover:hover)]:group-hover:after:scale-x-100">
+               View Details
+            </span>
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:translate-x-0.5" />
          </CardFooter>
       </Card>
    );

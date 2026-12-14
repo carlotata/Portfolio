@@ -70,7 +70,7 @@ const LIGHT_PALETTE: ThemePalette = {
    ambientIntensity: 1.45,
    hemiIntensity: 0.45,
    pointIntensity: 1.55,
-   washOpacity: 0.42,
+   washOpacity: 0.3,
    toneMappingExposure: 1.08,
    placardBg: "#F8F6F1",
    placardBorder: "#D8D4CC",
@@ -93,14 +93,14 @@ const DARK_PALETTE: ThemePalette = {
    mat: "#ECEAE4",
    lightColor: "#FFF5E4",
    fixtureEmissive: "#FFE8C2",
-   fixtureEmissiveIntensity: 1.85,
+   fixtureEmissiveIntensity: 2.2,
    fixtureHousing: "#2D2C29",
-   haloOpacity: 0.42,
-   ambientIntensity: 1.35,
-   hemiIntensity: 0.72,
-   pointIntensity: 4.2,
-   washOpacity: 0.46,
-   toneMappingExposure: 1.22,
+   haloOpacity: 0.45,
+   ambientIntensity: 0.34,
+   hemiIntensity: 0.24,
+   pointIntensity: 4.8,
+   washOpacity: 0.32,
+   toneMappingExposure: 1.18,
    placardBg: "#1C1B19",
    placardBorder: "#2E2C28",
    placardMuted: "#9B968C",
@@ -118,7 +118,7 @@ const HALLWAY_WIDTH = 4.8;
 const HALF_WIDTH = HALLWAY_WIDTH / 2;
 const CEILING_HEIGHT = 3.8;
 const HANGING_HEIGHT = 1.65;
-const ARTWORK_SPACING = 2.85;
+const ARTWORK_SPACING = 2.25;
 const CAMERA_EYE_Y = 1.62;
 const TWO_PI = Math.PI * 2;
 
@@ -487,11 +487,33 @@ function createWallWashTexture(): THREE.CanvasTexture {
    canvas.height = 256;
    const ctx = canvas.getContext("2d");
    if (ctx) {
-      const grad = ctx.createRadialGradient(128, 36, 8, 128, 118, 128);
-      grad.addColorStop(0, "rgba(255, 246, 224, 0.95)");
-      grad.addColorStop(0.35, "rgba(255, 241, 212, 0.45)");
-      grad.addColorStop(0.7, "rgba(255, 236, 200, 0.12)");
-      grad.addColorStop(1, "rgba(255, 236, 200, 0)");
+      ctx.clearRect(0, 0, 256, 256);
+      // Soft conical spotlight falloff that reaches strict 0 alpha well before canvas edges
+      const grad = ctx.createRadialGradient(128, 76, 6, 128, 126, 110);
+      grad.addColorStop(0, "rgba(255, 245, 222, 0.85)");
+      grad.addColorStop(0.28, "rgba(255, 240, 212, 0.42)");
+      grad.addColorStop(0.62, "rgba(255, 234, 198, 0.12)");
+      grad.addColorStop(0.88, "rgba(255, 230, 190, 0.02)");
+      grad.addColorStop(1, "rgba(255, 230, 190, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+   }
+   const texture = new THREE.CanvasTexture(canvas);
+   texture.colorSpace = THREE.SRGBColorSpace;
+   return texture;
+}
+
+function createPortalGlowTexture(): THREE.CanvasTexture {
+   const canvas = document.createElement("canvas");
+   canvas.width = 256;
+   canvas.height = 256;
+   const ctx = canvas.getContext("2d");
+   if (ctx) {
+      const grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 128);
+      grad.addColorStop(0, "rgba(255, 246, 224, 1)");
+      grad.addColorStop(0.38, "rgba(255, 241, 214, 0.68)");
+      grad.addColorStop(0.72, "rgba(245, 215, 164, 0.24)");
+      grad.addColorStop(1, "rgba(245, 215, 164, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 256, 256);
    }
@@ -1102,9 +1124,9 @@ export function HallwayGallery3D({
          if (shouldAddLight) {
             const lightPos = arcPoint(
                corridorRadius,
-               corridorRadius + 0.35,
+               corridorRadius,
                theta,
-               CEILING_HEIGHT - 0.26,
+               CEILING_HEIGHT - 0.16,
             );
             const pt = new THREE.PointLight(
                palette.lightColor,
@@ -1135,6 +1157,7 @@ export function HallwayGallery3D({
          map: washTexture,
          transparent: true,
          opacity: palette.washOpacity,
+         blending: THREE.AdditiveBlending,
          depthWrite: false,
       });
       const shadowMat = new THREE.MeshBasicMaterial({
@@ -1152,6 +1175,10 @@ export function HallwayGallery3D({
       const placardGeo = new THREE.PlaneGeometry(0.76, 0.19);
       const frameHGeo = new THREE.BoxGeometry(1.54, 0.055, 0.065);
       const frameVGeo = new THREE.BoxGeometry(0.055, 0.98, 0.065);
+      const spotStemGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.14, 10);
+      const spotHeadGeo = new THREE.CylinderGeometry(0.044, 0.056, 0.15, 16);
+      spotHeadGeo.rotateX(Math.PI / 2);
+      const spotLensGeo = new THREE.CircleGeometry(0.046, 16);
       geometriesToDispose.push(
          washGeo,
          shadowGeo,
@@ -1160,6 +1187,9 @@ export function HallwayGallery3D({
          placardGeo,
          frameHGeo,
          frameVGeo,
+         spotStemGeo,
+         spotHeadGeo,
+         spotLensGeo,
       );
 
       const textureLoader = new THREE.TextureLoader();
@@ -1179,9 +1209,9 @@ export function HallwayGallery3D({
          group.position.copy(pos);
          group.lookAt(pos.clone().add(inward));
 
-         // Overhead wall-wash spotlight decal
+         // Overhead wall-wash spotlight decal (placed forward of curved wall chord so edges never clip into a box)
          const washMesh = new THREE.Mesh(washGeo, washMat);
-         washMesh.position.set(0, 0.62, -0.012);
+         washMesh.position.set(0, 0.62, 0.008);
          group.add(washMesh);
 
          // Soft drop shadow behind frame
@@ -1275,6 +1305,30 @@ export function HallwayGallery3D({
             title: project.title,
          });
 
+         // Aimed architectural ceiling track spotlight directly above & in front of this artwork
+         const spotPos = arcPoint(
+            corridorRadius,
+            rOuter - 0.85,
+            theta,
+            CEILING_HEIGHT - 0.07,
+         );
+         const spotStem = new THREE.Mesh(spotStemGeo, fixtureHousingMat);
+         spotStem.position.copy(spotPos);
+         scene.add(spotStem);
+
+         const spotHeadGroup = new THREE.Group();
+         spotHeadGroup.position.set(spotPos.x, spotPos.y - 0.07, spotPos.z);
+         spotHeadGroup.lookAt(pos);
+
+         const spotBody = new THREE.Mesh(spotHeadGeo, fixtureHousingMat);
+         spotHeadGroup.add(spotBody);
+
+         const spotLens = new THREE.Mesh(spotLensGeo, steadyFixturePanelMat);
+         spotLens.position.z = 0.076;
+         spotHeadGroup.add(spotLens);
+
+         scene.add(spotHeadGroup);
+
          scene.add(group);
       });
 
@@ -1303,9 +1357,10 @@ export function HallwayGallery3D({
          washMesh.position.set(0, 1.1, -0.055);
          portalGroup.add(washMesh);
 
-         // Deep architectural recessed doorframe mounted cleanly in front of curved outer wall
-         const jambVGeo = new THREE.BoxGeometry(0.12, 2.58, 0.14);
-         const jambHGeo = new THREE.BoxGeometry(1.78, 0.12, 0.14);
+         // Deep recessed architectural doorway vestibule (0.56m deep, z = -0.02 to +0.56)
+         const jambVGeo = new THREE.BoxGeometry(0.12, 2.58, 0.58);
+         const jambHGeo = new THREE.BoxGeometry(1.78, 0.12, 0.58);
+         const sillGeo = new THREE.BoxGeometry(1.78, 0.04, 0.58);
          const recessBackGeo = new THREE.PlaneGeometry(1.58, 2.46);
          const doorLeafGeo = new THREE.BoxGeometry(1.54, 2.42, 0.055);
          const portalPlaneGeo = new THREE.PlaneGeometry(1.52, 2.4);
@@ -1313,6 +1368,7 @@ export function HallwayGallery3D({
          geometriesToDispose.push(
             jambVGeo,
             jambHGeo,
+            sillGeo,
             recessBackGeo,
             doorLeafGeo,
             portalPlaneGeo,
@@ -1320,50 +1376,57 @@ export function HallwayGallery3D({
          );
 
          const leftJamb = new THREE.Mesh(jambVGeo, frameMat);
-         leftJamb.position.set(-0.83, 0, 0.02);
+         leftJamb.position.set(-0.83, 0, 0.27);
          const rightJamb = new THREE.Mesh(jambVGeo, frameMat);
-         rightJamb.position.set(0.83, 0, 0.02);
+         rightJamb.position.set(0.83, 0, 0.27);
          const topLintel = new THREE.Mesh(jambHGeo, frameMat);
-         topLintel.position.set(0, 1.26, 0.02);
-         portalGroup.add(leftJamb, rightJamb, topLintel);
+         topLintel.position.set(0, 1.26, 0.27);
+         const bottomSill = new THREE.Mesh(sillGeo, baseboardMat);
+         bottomSill.position.set(0, -1.29, 0.27);
+         portalGroup.add(leftJamb, rightJamb, topLintel, bottomSill);
 
-         // Solid dark backing panel at the rear of the frame (blocks outer wall cleanly)
+         // Solid dark backing panel at the rear of the vestibule (z = -0.02, blocks outer wall cleanly)
          const recessDarkMat = new THREE.MeshBasicMaterial({
             color: "#0C0B0A",
          });
          materialsToDispose.push(recessDarkMat);
          const recessDarkMesh = new THREE.Mesh(recessBackGeo, recessDarkMat);
-         recessDarkMesh.position.set(0, -0.02, -0.042);
+         recessDarkMesh.position.set(0, -0.02, -0.02);
          recessDarkMesh.userData = { kind: "portal", index: portalIdx };
          portalGroup.add(recessDarkMesh);
          interactables.push(recessDarkMesh);
 
-         // Warm dim architectural interior light plane inside the recess
+         // Warm radial interior glow plane inside the vestibule at z = -0.01
+         const portalGlowTexture = createPortalGlowTexture();
+         texturesToDispose.push(portalGlowTexture);
          portalGlowMat = new THREE.MeshBasicMaterial({
+            map: portalGlowTexture,
             color: isDark ? "#F5D7A4" : "#FFF1D6",
             transparent: true,
-            opacity: 0.2,
+            opacity: 0.22,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
          });
          materialsToDispose.push(portalGlowMat);
          const recessGlowMesh = new THREE.Mesh(recessBackGeo, portalGlowMat);
-         recessGlowMesh.position.set(0, -0.02, -0.032);
+         recessGlowMesh.position.set(0, -0.02, -0.01);
          recessGlowMesh.userData = { kind: "portal", index: portalIdx };
          portalGroup.add(recessGlowMesh);
          interactables.push(recessGlowMesh);
 
-         // Soft warm architectural point light spilling from inside the doorway
+         // Soft warm architectural point light inside the vestibule at z = +0.22
          portalLight = new THREE.PointLight(
             isDark ? "#F5D7A4" : "#FFE8C2",
             0.35,
             6.5,
             1.6,
          );
-         portalLight.position.set(0, 0.15, 0.04);
+         portalLight.position.set(0, 0.15, 0.22);
          portalGroup.add(portalLight);
 
-         // Hinged 3D door leaf pivoted on the left jamb (swings inward into corridor, +Z)
+         // Hinged 3D door leaf pivoted at z = +0.52 so it swings INWARD into the glowing chamber (+Y rotation)
          doorPivot = new THREE.Group();
-         doorPivot.position.set(-0.77, -0.02, 0.06);
+         doorPivot.position.set(-0.77, -0.02, 0.52);
 
          const doorLeafMesh = new THREE.Mesh(doorLeafGeo, frameMat);
          doorLeafMesh.position.set(0.77, 0, 0);
@@ -1478,7 +1541,7 @@ export function HallwayGallery3D({
                dragAxis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
             }
             if (dragAxis === "x" && selectedIndexRef.current === null) {
-               const sensitivity = 0.00055 * radiusSpeedScale;
+               const sensitivity = 0.00075 * radiusSpeedScale;
                targetTRef.current = wrapOrClampT(dragStartT - dx * sensitivity);
                lastUserInteractionRef.current = performance.now();
             }
@@ -1537,7 +1600,7 @@ export function HallwayGallery3D({
          if (Math.abs(dominant) < 2) return;
          e.preventDefault();
          targetTRef.current = wrapOrClampT(
-            targetTRef.current + dominant * 0.00022 * radiusSpeedScale,
+            targetTRef.current + dominant * 0.00032 * radiusSpeedScale,
          );
          lastUserInteractionRef.current = performance.now();
       };
@@ -1629,14 +1692,14 @@ export function HallwayGallery3D({
             idleMs > 2400 &&
             totalItems > 1
          ) {
-            targetTRef.current += dt * 0.011 * radiusSpeedScale;
+            targetTRef.current += dt * 0.018 * radiusSpeedScale;
             if (!isClosedRing && targetTRef.current > maxT) {
                targetTRef.current = 0;
             }
          }
 
          // Smoothly damp spline position
-         const damp = 1 - Math.exp(-6.5 * dt);
+         const damp = 1 - Math.exp(-8.2 * dt);
          currentTRef.current += (targetTRef.current - currentTRef.current) * damp;
 
          // Keep angles bounded on closed 360° ring without any visual jump (cos/sin are 2π-periodic)
@@ -1702,13 +1765,13 @@ export function HallwayGallery3D({
             desiredLookAt.y = 1.42;
 
             if (doorPivot) {
-               const targetDoorAngle = -(0.48 + 0.67 * eased);
+               const targetDoorAngle = 0.34 + 0.58 * eased;
                doorPivot.rotation.y +=
                   (targetDoorAngle - doorPivot.rotation.y) *
                   (1 - Math.exp(-10 * dt));
             }
             if (portalGlowMat) {
-               portalGlowMat.opacity = 0.62 + 0.35 * eased;
+               portalGlowMat.opacity = 0.65 + 0.35 * eased;
             }
             if (portalLight) {
                portalLight.intensity = 1.65 + 1.6 * eased;
@@ -1730,14 +1793,14 @@ export function HallwayGallery3D({
             const inspectRightOffset = 0.36 * (1 - mobileFactor);
             desiredCamPos
                .copy(tempArtPos)
-               .addScaledVector(tempInward, 2.05 - 0.35 * mobileFactor)
+               .addScaledVector(tempInward, 2.05 + 0.65 * mobileFactor)
                .addScaledVector(tempViewerRight, inspectRightOffset);
             desiredCamPos.y = HANGING_HEIGHT - 0.04;
 
             desiredLookAt
                .copy(tempArtPos)
                .addScaledVector(tempViewerRight, inspectRightOffset);
-            desiredLookAt.y = HANGING_HEIGHT - 0.04;
+            desiredLookAt.y = HANGING_HEIGHT - 0.04 - 0.42 * mobileFactor;
          } else {
             // Corridor walk along the left-curving arc
             // Shifted away from inner curved wall on desktop (+0.38m) and closer to outer artwork wall on mobile (+0.85m)
@@ -1785,18 +1848,18 @@ export function HallwayGallery3D({
             }
          }
 
-         // Smoothly pivot door leaf slowly ajar (~27.5 deg / -0.48 rad, swinging inward toward corridor) and warm interior light
+         // Smoothly pivot door leaf inward into glowing chamber (+0.34 rad over progress > 0.72) and ramp warm interior light
          if (showPortal && !isTransitioning) {
             const doorLerp = 1 - Math.exp(-2.8 * dt);
             const targetAngle = reducedMotionRef.current
                ? 0
-               : -0.48 * doorApproach;
+               : 0.34 * doorApproach;
             if (doorPivot) {
                doorPivot.rotation.y +=
                   (targetAngle - doorPivot.rotation.y) * doorLerp;
             }
             if (portalGlowMat) {
-               const targetOpacity = 0.18 + 0.48 * doorApproach;
+               const targetOpacity = 0.22 + 0.48 * doorApproach;
                portalGlowMat.opacity +=
                   (targetOpacity - portalGlowMat.opacity) * doorLerp;
             }
@@ -2033,23 +2096,43 @@ export function HallwayGallery3D({
             }`}
          />
 
-         {/* 380ms Portal Walk-Through Fade Overlay */}
+         {/* 460ms Radial Water-Ripple Portal Transition */}
          <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 z-40 bg-background transition-opacity duration-[380ms] ease-out ${
+            style={{
+               clipPath: isEnteringPortal
+                  ? "circle(150% at 50% 50%)"
+                  : "circle(0% at 50% 50%)",
+               transitionProperty: "clip-path, opacity",
+               transitionDuration: "460ms",
+               transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
+            }}
+            className={`pointer-events-none absolute inset-0 z-40 bg-background motion-reduce:transition-none ${
                isEnteringPortal ? "opacity-100" : "opacity-0"
+            }`}
+         />
+         <div
+            aria-hidden="true"
+            style={{
+               transform: isEnteringPortal ? "scale(2.6)" : "scale(0.15)",
+               transitionProperty: "transform, opacity",
+               transitionDuration: "460ms",
+               transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
+            }}
+            className={`pointer-events-none absolute left-1/2 top-1/2 z-40 h-[55vmax] w-[55vmax] -translate-x-1/2 -translate-y-1/2 rounded-full border border-foreground/20 motion-reduce:transition-none ${
+               isEnteringPortal ? "opacity-70" : "opacity-0"
             }`}
          />
 
          {/* Compact Bottom Navigation HUD */}
-         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-t from-background/85 via-background/45 to-transparent px-4 py-3.5 sm:px-5">
+         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-t from-background/85 via-background/45 to-transparent px-4 py-3.5 sm:px-5 pr-24 sm:pr-28">
             <div className="pointer-events-auto flex items-center gap-2">
                <button
                   type="button"
                   onClick={() => stepBy(-1)}
                   disabled={!isClosedRing && nearestIndex === 0}
                   aria-label="Previous artwork"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card/90 backdrop-blur-sm text-foreground transition-colors hover:border-foreground/40 disabled:opacity-35 disabled:pointer-events-none cursor-pointer">
+                  className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-border bg-card/90 backdrop-blur-sm text-foreground transition-colors hover:border-foreground/40 disabled:opacity-35 disabled:pointer-events-none cursor-pointer">
                   <ChevronLeft className="h-4 w-4" />
                </button>
                <button
@@ -2057,7 +2140,7 @@ export function HallwayGallery3D({
                   onClick={() => stepBy(1)}
                   disabled={!isClosedRing && nearestIndex >= totalItems - 1}
                   aria-label="Next artwork"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card/90 backdrop-blur-sm text-foreground transition-colors hover:border-foreground/40 disabled:opacity-35 disabled:pointer-events-none cursor-pointer">
+                  className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-border bg-card/90 backdrop-blur-sm text-foreground transition-colors hover:border-foreground/40 disabled:opacity-35 disabled:pointer-events-none cursor-pointer">
                   <ChevronRight className="h-4 w-4" />
                </button>
                <span className="ml-1 font-mono text-xs text-foreground/80 tabular-nums">
@@ -2115,11 +2198,11 @@ export function HallwayGallery3D({
             </div>
          </div>
 
-         {/* Editorial Right-Hand Detail Panel */}
+         {/* Editorial Detail Panel (bottom sheet on mobile so zoomed artwork stays visible; right panel on sm+) */}
          {selectedProject && (
             <aside
                aria-label={`${selectedProject.title} details`}
-               className="absolute inset-y-0 right-0 z-30 flex w-full sm:w-[370px] flex-col border-l border-border bg-card/95 backdrop-blur-md text-card-foreground shadow-xl">
+               className="absolute inset-x-0 bottom-0 max-h-[46%] sm:inset-x-auto sm:inset-y-0 sm:right-0 sm:max-h-none z-30 flex w-full sm:w-[370px] flex-col rounded-t-2xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-border bg-card/95 backdrop-blur-md text-card-foreground shadow-xl">
                <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
                   <div className="min-w-0">
                      <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
@@ -2198,7 +2281,7 @@ export function HallwayGallery3D({
                   </div>
                </div>
 
-               <div className="border-t border-border px-5 py-4 flex flex-wrap items-center gap-2.5">
+               <div className="border-t border-border px-5 pr-24 sm:pr-5 py-4 flex flex-wrap items-center gap-2.5">
                   {selectedProject.liveLink && (
                      <a
                         href={selectedProject.liveLink}

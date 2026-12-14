@@ -13,7 +13,7 @@ const NOISE_DATA_URI =
 const PRIMARY_LAYER_STYLES: Record<SectionAmbientVariant, CSSProperties> = {
    "dot-grid": {
       backgroundImage:
-         "radial-gradient(circle, var(--foreground) 1px, transparent 1px)",
+         "conic-gradient(at 1.5px 1.5px, transparent 270deg, var(--foreground) 0)",
       backgroundSize: "24px 24px",
       opacity: 0.055,
       maskImage:

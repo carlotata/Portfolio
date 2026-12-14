@@ -191,10 +191,9 @@ export function HeroAmbientBg({
                   }
                }
 
-               ctx.beginPath();
-               ctx.arc(x, y, radius, 0, Math.PI * 2);
+               const size = radius * 2;
                ctx.fillStyle = `rgba(${rgb}, ${Math.min(Math.max(alpha, 0.04), 0.65).toFixed(3)})`;
-               ctx.fill();
+               ctx.fillRect(x - radius, y - radius, size, size);
             }
          }
       };
