@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#111110" stroke="#2A2A27" stroke-width="2" />
+  <text
+    x="32"
+    y="41"
+    text-anchor="middle"
+    fill="#F9F9F7"
+    font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+    font-size="26"
+    font-weight="600"
+    letter-spacing="-1">CA</text>
+</svg>
