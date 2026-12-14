@@ -289,7 +289,8 @@ export function TechMosaicWall3D({
          alpha: true,
          powerPreference: "high-performance",
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      const maxDpr = window.innerWidth < 768 ? 1.25 : 1.5;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
       renderer.setSize(width, height);
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -307,7 +308,7 @@ export function TechMosaicWall3D({
       const HALF_WALL = new THREE.Vector2(STEP * 1.45, STEP * 1.65);
       const BEND_AMOUNT = 0.72;
 
-      const sharedGeo = new THREE.PlaneGeometry(TILE_SIZE, TILE_SIZE, 16, 16);
+      const sharedGeo = new THREE.PlaneGeometry(TILE_SIZE, TILE_SIZE, 10, 10);
       const materialsToDispose: THREE.Material[] = [];
       const texturesToDispose: THREE.Texture[] = [];
       const entries: TileCanvasEntry[] = [];
@@ -328,8 +329,8 @@ export function TechMosaicWall3D({
          for (let row = 0; row < TILES_PER_COL; row++) {
             const spec = TECH_TILES[col * TILES_PER_COL + row];
             const canvas = document.createElement("canvas");
-            canvas.width = 512;
-            canvas.height = 512;
+            canvas.width = 384;
+            canvas.height = 384;
 
             const texture = new THREE.CanvasTexture(canvas);
             texture.colorSpace = THREE.SRGBColorSpace;

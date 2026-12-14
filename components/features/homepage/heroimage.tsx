@@ -69,8 +69,8 @@ export function HeroImage() {
          return () => cancelAnimationFrame(id);
       }
 
-      // Bulletproof safety timer: portrait is 100% guaranteed visible even if WebGL pauses or fails
-      const safetyTimer = window.setTimeout(() => setRevealed(true), 1500);
+      // Safety fallback only if image fails to load within 3.5s
+      const safetyTimer = window.setTimeout(() => setRevealed(true), 3500);
 
       let disposed = false;
       let rafId: number | null = null;
@@ -99,14 +99,19 @@ export function HeroImage() {
 
       const onPointerMove = (e: PointerEvent) => {
          const rect = host.getBoundingClientRect();
+         if (
+            e.clientX < rect.left ||
+            e.clientX > rect.right ||
+            e.clientY < rect.top ||
+            e.clientY > rect.bottom
+         ) {
+            pointerTarget.set(0, 0);
+            return;
+         }
          pointerTarget.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
          pointerTarget.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
       };
-      const onPointerLeave = () => {
-         pointerTarget.set(0, 0);
-      };
-      host.addEventListener("pointermove", onPointerMove);
-      host.addEventListener("pointerleave", onPointerLeave);
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
 
       let pointsGeometry: THREE.BufferGeometry | null = null;
       let pointsMaterial: THREE.ShaderMaterial | null = null;
@@ -118,10 +123,11 @@ export function HeroImage() {
       const startMorph = () => {
          if (disposed || morphStarted) return;
          morphStarted = true;
+         window.clearTimeout(safetyTimer);
 
-         // Sample portrait onto a 140x175 grid for crisp GPU particle morph
-         const sampleW = 140;
-         const sampleH = 175;
+         // Sample portrait onto a 96x120 grid for fast, silky GPU particle morph
+         const sampleW = 96;
+         const sampleH = 120;
          const offscreen = document.createElement("canvas");
          offscreen.width = sampleW;
          offscreen.height = sampleH;
@@ -167,7 +173,7 @@ export function HeroImage() {
                   pixels[idx + 1] / 255,
                   pixels[idx + 2] / 255,
                );
-               sizes.push(3.0 + rand() * 1.6);
+               sizes.push(3.6 + rand() * 1.8);
                delays.push((y / sampleH) * 0.22 + rand() * 0.14);
             }
          }
@@ -245,6 +251,14 @@ export function HeroImage() {
                   if (fade >= 1) {
                      renderer.render(scene, camera);
                      rafId = null;
+                     // Free WebGL context immediately once portrait is fully revealed
+                     window.removeEventListener("pointermove", onPointerMove);
+                     pointsGeometry?.dispose();
+                     pointsMaterial?.dispose();
+                     renderer.dispose();
+                     if (renderer.domElement.parentNode === host) {
+                        host.removeChild(renderer.domElement);
+                     }
                      return;
                   }
                }
@@ -276,8 +290,7 @@ export function HeroImage() {
          window.clearTimeout(safetyTimer);
          observer.disconnect();
          if (rafId !== null) cancelAnimationFrame(rafId);
-         host.removeEventListener("pointermove", onPointerMove);
-         host.removeEventListener("pointerleave", onPointerLeave);
+         window.removeEventListener("pointermove", onPointerMove);
          pointsGeometry?.dispose();
          pointsMaterial?.dispose();
          renderer.dispose();
