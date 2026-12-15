@@ -62,9 +62,9 @@ export function ProjectShowcase() {
 
                <Link
                   href="/projects"
-                  className="group inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-foreground transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:border-foreground/40 [@media(hover:hover)]:hover:bg-secondary active:scale-[0.97]">
+                  className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-foreground transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:border-foreground/40 [@media(hover:hover)]:hover:bg-secondary active:scale-[0.97]">
                   <span>All Projects</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
                </Link>
             </div>
 

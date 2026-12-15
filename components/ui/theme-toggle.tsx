@@ -1,6 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import { flushSync } from "react-dom";
 import {
    useEffect,
    useRef,
@@ -74,12 +75,19 @@ export function ModeToggle({ onToggle }: ModeToggleProps) {
          ];
       }
 
+      const savedScrollY = window.scrollY;
+
       if (typeof doc.startViewTransition === "function" && !prefersReducedMotion) {
          const transition = doc.startViewTransition(() => {
-            setTheme(nextTheme);
+            flushSync(() => {
+               setTheme(nextTheme);
+            });
          });
 
          transition.ready.then(() => {
+            if (Math.abs(window.scrollY - savedScrollY) > 2) {
+               window.scrollTo({ top: savedScrollY, behavior: "instant" as ScrollBehavior });
+            }
             document.documentElement.animate(
                {
                   clipPath: [

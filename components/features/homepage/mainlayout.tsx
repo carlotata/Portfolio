@@ -1,9 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ArrowUpRight, GraduationCap, MapPin } from "lucide-react";
-import { HeroImage } from "@/components/features/homepage/heroimage";
 import { HeroAmbientBg } from "@/components/features/homepage/hero-ambient-bg";
+
+const HeroImage = dynamic(
+   () =>
+      import("@/components/features/homepage/heroimage").then((mod) => ({
+         default: mod.HeroImage,
+      })),
+   {
+      ssr: false,
+      loading: () => (
+         <div className="relative w-full aspect-4/5 max-w-sm mx-auto" />
+      ),
+   },
+);
 
 export default function Mainlayout() {
    return (
@@ -38,19 +51,19 @@ export default function Mainlayout() {
                      </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                  <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
                      <Link
                         href="/projects"
-                        className="group inline-flex h-10 flex-1 sm:flex-none sm:min-w-[164px] items-center justify-center gap-2 rounded-md border border-foreground bg-foreground text-background px-5 text-sm font-medium transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-foreground/90 active:scale-[0.97]">
+                        className="group inline-flex h-10 flex-1 sm:flex-none sm:min-w-[164px] items-center justify-center gap-1.5 sm:gap-2 rounded-md border border-foreground bg-foreground text-background px-3.5 sm:px-5 text-xs sm:text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-foreground/90 active:scale-[0.97]">
                         <span>View Projects</span>
-                        <ArrowUpRight className="h-4 w-4 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
+                        <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
                      </Link>
 
                      <Link
                         href="/contact"
-                        className="group inline-flex h-10 flex-1 sm:flex-none sm:min-w-[164px] items-center justify-center gap-2 rounded-md border border-border bg-card text-foreground px-5 text-sm font-medium transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-secondary [@media(hover:hover)]:hover:border-foreground/40 active:scale-[0.97]">
+                        className="group inline-flex h-10 flex-1 sm:flex-none sm:min-w-[164px] items-center justify-center gap-1.5 sm:gap-2 rounded-md border border-border bg-card text-foreground px-3.5 sm:px-5 text-xs sm:text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-secondary [@media(hover:hover)]:hover:border-foreground/40 active:scale-[0.97]">
                         <span>Message Me</span>
-                        <ArrowUpRight className="h-4 w-4 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
+                        <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
                      </Link>
                   </div>
                </div>

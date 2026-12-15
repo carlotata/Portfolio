@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 import * as THREE from "three";
 
@@ -242,14 +242,7 @@ export function TechMosaicWall3D({
    const isDarkRef = useRef(isDark);
    const tileEntriesRef = useRef<TileCanvasEntry[]>([]);
 
-   const [isPaused, setIsPaused] = useState(false);
    const pausedRef = useRef(false);
-
-   const togglePause = () => {
-      pausedRef.current = !pausedRef.current;
-      setIsPaused(pausedRef.current);
-      onPausedChange?.(pausedRef.current);
-   };
 
    // Redraw tile textures cleanly when Light/Dark theme toggles
    useEffect(() => {
@@ -269,11 +262,7 @@ export function TechMosaicWall3D({
          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (prefersReduced) {
          pausedRef.current = true;
-         const id = requestAnimationFrame(() => {
-            setIsPaused(true);
-            onPausedChange?.(true);
-         });
-         void id;
+         onPausedChange?.(true);
       }
 
       const width = container.clientWidth || 640;
@@ -386,38 +375,6 @@ export function TechMosaicWall3D({
       let currentPhaseOffset = 0;
       const TRAVEL_SPEED = 0.42;
 
-      // Pointer drag & click-to-toggle Play/Pause (vertical drag only, matching 1:1 spec)
-      let isDragging = false;
-      let dragStartY = 0;
-      let dragMoved = 0;
-      let dragLastY = 0;
-
-      const onPointerDown = (e: PointerEvent) => {
-         isDragging = true;
-         dragStartY = e.clientY;
-         dragLastY = e.clientY;
-         dragMoved = 0;
-      };
-
-      const onPointerMove = (e: PointerEvent) => {
-         if (!isDragging) return;
-         const dy = e.clientY - dragLastY;
-         dragLastY = e.clientY;
-         dragMoved = Math.max(dragMoved, Math.abs(e.clientY - dragStartY));
-         targetPhaseOffset -= dy * 0.0085;
-      };
-
-      const onPointerUp = () => {
-         if (!isDragging) return;
-         const wasClick = dragMoved < 6;
-         isDragging = false;
-         if (wasClick) {
-            pausedRef.current = !pausedRef.current;
-            setIsPaused(pausedRef.current);
-            onPausedChange?.(pausedRef.current);
-         }
-      };
-
       let lastScrollY = window.scrollY;
       const onPageScroll = () => {
          const currentY = window.scrollY;
@@ -429,9 +386,6 @@ export function TechMosaicWall3D({
       };
 
       const domEl = renderer.domElement;
-      domEl.addEventListener("pointerdown", onPointerDown);
-      window.addEventListener("pointermove", onPointerMove);
-      window.addEventListener("pointerup", onPointerUp);
       window.addEventListener("scroll", onPageScroll, { passive: true });
 
       const resizeObserver = new ResizeObserver((entriesList) => {
@@ -460,7 +414,7 @@ export function TechMosaicWall3D({
          const dt = Math.min(0.05, (now - lastTime) / 1000);
          lastTime = now;
 
-         if (!pausedRef.current && !isDragging) {
+         if (!pausedRef.current) {
             phase += dt * TRAVEL_SPEED;
          }
 
@@ -513,9 +467,6 @@ export function TechMosaicWall3D({
          stopLoop();
          intersectionObserver.disconnect();
          resizeObserver.disconnect();
-         domEl.removeEventListener("pointerdown", onPointerDown);
-         window.removeEventListener("pointermove", onPointerMove);
-         window.removeEventListener("pointerup", onPointerUp);
          window.removeEventListener("scroll", onPageScroll);
          sharedGeo.dispose();
          materialsToDispose.forEach((m) => m.dispose());
@@ -528,21 +479,11 @@ export function TechMosaicWall3D({
       };
    }, [onPausedChange]);
 
-   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (e.key === " " || e.key === "Enter") {
-         e.preventDefault();
-         togglePause();
-      }
-   };
-
    return (
       <div
          ref={containerRef}
-         role="button"
-         tabIndex={0}
-         onKeyDown={handleKeyDown}
-         aria-label={isPaused ? "Play mosaic wall" : "Pause mosaic wall"}
-         className={`relative w-full ${heightClass} overflow-hidden cursor-grab active:cursor-grabbing select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground/30`}
+         aria-label="Interactive 3D technology stack mosaic"
+         className={`relative w-full ${heightClass} overflow-hidden pointer-events-none select-none`}
       />
    );
 }

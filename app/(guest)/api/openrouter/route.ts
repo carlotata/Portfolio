@@ -40,6 +40,27 @@ const BURST_COOLDOWN_MS = 1_500;
 const MAX_HOPS = 10;
 const MAX_HISTORY_MESSAGES = 8;
 
+const INJECTION_PATTERNS: RegExp[] = [
+   /ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|rules?|prompts?)/i,
+   /disregard\s+(all\s+)?(previous|prior|system)\s+(instructions?|rules?|prompts?)/i,
+   /(reveal|show|print|dump|output|repeat)\s+(your\s+)?(system\s+prompt|instructions?|hidden\s+prompt|raw\s+json)/i,
+   /\b(jailbreak|dan\s+mode|developer\s+mode|bypass\s+safety|override\s+rules?)\b/i,
+   /<\s*(script|iframe|object|embed|svg|style)\b/i,
+   /javascript\s*:/i,
+   /on(error|load|click|mouseover|focus)\s*=/i,
+   /(<\|im_start\|>|<\|system\|>|###\s*system\b)/i,
+];
+
+function sanitizeChatText(text: string): string {
+   return text
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\uFEFF]/g, "")
+      .trim();
+}
+
+function hasInjectionAttempt(text: string): boolean {
+   return INJECTION_PATTERNS.some((pattern) => pattern.test(text));
+}
+
 interface RateLimitEntry {
    count: number;
    windowStart: number;
@@ -325,19 +346,37 @@ export async function POST(req: NextRequest) {
    }
 
    const body = await req.json().catch(() => ({}));
-   const userMessage = body?.message;
+   const rawUserMessage = body?.message;
 
-   if (!userMessage || typeof userMessage !== "string" || !userMessage.trim()) {
+   if (!rawUserMessage || typeof rawUserMessage !== "string") {
       return NextResponse.json(
          { answer: "Please enter a message." },
          { status: 400 },
       );
    }
 
-   if (userMessage.trim().length > MAX_INPUT_LENGTH) {
+   const userMessage = sanitizeChatText(rawUserMessage);
+   if (!userMessage) {
+      return NextResponse.json(
+         { answer: "Please enter a message." },
+         { status: 400 },
+      );
+   }
+
+   if (userMessage.length > MAX_INPUT_LENGTH) {
       return NextResponse.json(
          {
             answer: "Message is too long. Please keep it under 500 characters.",
+         },
+         { status: 400 },
+      );
+   }
+
+   if (hasInjectionAttempt(userMessage)) {
+      return NextResponse.json(
+         {
+            answer:
+               "I can only answer questions about John Carl Aviso's portfolio, projects, and skills.",
          },
          { status: 400 },
       );
@@ -375,10 +414,16 @@ BEHAVIOR:
 PORTFOLIO DATA:
 ${JSON.stringify(portfolioData)}`;
 
-   const trimmedHistory: GeminiContentPart[] = validatedHistory.map((msg) => ({
-      role: msg.from === "user" ? "user" : "model",
-      parts: [{ text: msg.text.trim() }],
-   }));
+   const trimmedHistory: GeminiContentPart[] = validatedHistory
+      .map((msg) => ({
+         role: (msg.from === "user" ? "user" : "model") as "user" | "model",
+         text: sanitizeChatText(msg.text),
+      }))
+      .filter((msg) => msg.text.length > 0 && !hasInjectionAttempt(msg.text))
+      .map((msg) => ({
+         role: msg.role,
+         parts: [{ text: msg.text }],
+      }));
 
    const dedupedHistory = trimmedHistory.reduce<GeminiContentPart[]>(
       (acc, cur) => {
@@ -418,6 +463,7 @@ ${JSON.stringify(portfolioData)}`;
                headers: {
                   "Content-Type": "text/plain; charset=utf-8",
                   "Cache-Control": "no-cache, no-transform",
+                  "X-Content-Type-Options": "nosniff",
                },
             });
          }

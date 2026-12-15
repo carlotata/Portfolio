@@ -96,18 +96,18 @@ export function Welcome() {
                   <span>Open to opportunities</span>
                </div>
 
-               <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+               <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
                   <a
                      href="/additionals/Resume-CarlAviso.pdf"
                      download="Resume-CarlAviso.pdf"
-                     className="inline-flex items-center justify-center gap-2 rounded-md border border-foreground bg-foreground text-background px-5 py-2.5 text-sm font-medium transition-colors transition-transform duration-200 hover:bg-foreground/90 active:scale-[0.97]">
-                     <Download className="h-4 w-4" />
+                     className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-md border border-foreground bg-foreground text-background px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 hover:bg-foreground/90 active:scale-[0.97]">
+                     <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                      <span>Download CV</span>
                   </a>
 
                   <Link
                      href="/contact"
-                     className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-card text-foreground px-5 py-2.5 text-sm font-medium transition-colors transition-transform duration-200 hover:bg-secondary active:scale-[0.97]">
+                     className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-md border border-border bg-card text-foreground px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 hover:bg-secondary active:scale-[0.97]">
                      Get in Touch
                   </Link>
                </div>

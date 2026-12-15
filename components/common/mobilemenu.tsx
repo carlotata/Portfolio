@@ -118,34 +118,14 @@ export default function MobileMenu() {
                         role="dialog"
                         aria-modal="true"
                         aria-label="Mobile navigation"
-                        initial={{
-                           clipPath: "inset(0 0 100% 0)",
-                           y: -16,
-                        }}
-                        animate={{
-                           clipPath: "inset(0 0 0% 0)",
-                           y: 0,
-                        }}
-                        exit={{
-                           clipPath: "inset(0 0 100% 0)",
-                           y: -16,
-                        }}
+                        initial={{ y: "-100%" }}
+                        animate={{ y: "0%" }}
+                        exit={{ y: "-100%" }}
                         transition={{
-                           duration: 0.32,
+                           duration: 0.36,
                            ease: DRAWER_EASE,
                         }}
-                        className="fixed inset-0 z-50 h-[100dvh] bg-background text-foreground flex flex-col justify-between overflow-y-auto sm:hidden">
-                        {/* Top Header Bar */}
-                        <div className="flex items-center justify-end px-6 py-4 border-b border-border/60">
-                           <button
-                              type="button"
-                              onClick={closeMenu}
-                              className="inline-flex h-8 w-8 items-center justify-center text-foreground transition-[color,opacity,transform] duration-150 ease-out [@media(hover:hover)]:hover:opacity-70 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 rounded-sm"
-                              aria-label="Close menu">
-                              <MenuIcon open />
-                           </button>
-                        </div>
-
+                        className="fixed inset-0 z-50 h-[100dvh] bg-background text-foreground flex flex-col justify-between overflow-y-auto pt-20 sm:hidden">
                         {/* Editorial Display Navigation */}
                         <nav
                            className="flex-1 flex flex-col justify-center px-6 py-8"
@@ -156,12 +136,12 @@ export default function MobileMenu() {
                                  return (
                                     <motion.li
                                        key={href}
-                                       initial={{ opacity: 0, y: 14 }}
+                                       initial={{ opacity: 0, y: -12 }}
                                        animate={{ opacity: 1, y: 0 }}
-                                       exit={{ opacity: 0, y: 8 }}
+                                       exit={{ opacity: 0, y: -8 }}
                                        transition={{
-                                          duration: 0.28,
-                                          delay: 0.05 + idx * 0.035,
+                                          duration: 0.26,
+                                          delay: 0.08 + idx * 0.04,
                                           ease: DRAWER_EASE,
                                        }}>
                                        <Link

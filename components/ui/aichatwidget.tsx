@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquare, X, ArrowUp, RotateCcw } from "lucide-react";
+
+const CHAT_EASE: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
 interface Message {
    from: "user" | "ai";
@@ -313,10 +316,15 @@ const ChatWidget = () => {
 
    return (
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 font-sans">
-         {isOpen && (
-            <div
-               className="fixed inset-0 sm:static sm:inset-auto w-screen h-[100dvh] sm:w-[360px] sm:h-[480px] bg-card text-foreground border-0 sm:border sm:border-border rounded-none sm:rounded-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 ease-out"
-               style={{ transformOrigin: "bottom right" }}>
+         <AnimatePresence>
+            {isOpen && (
+               <motion.div
+                  initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 12, scale: 0.96 }}
+                  transition={{ duration: 0.22, ease: CHAT_EASE }}
+                  className="fixed inset-0 sm:static sm:inset-auto w-screen h-[100dvh] sm:w-[360px] sm:h-[480px] bg-card text-foreground border-0 sm:border sm:border-border rounded-none sm:rounded-2xl flex flex-col overflow-hidden"
+                  style={{ transformOrigin: "bottom right" }}>
                <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card">
                   <div className="flex items-center gap-2.5">
                      <span
@@ -414,6 +422,7 @@ const ChatWidget = () => {
                      <input
                         ref={inputRef}
                         type="text"
+                        maxLength={500}
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={(e) => {
@@ -434,27 +443,44 @@ const ChatWidget = () => {
                      Powered by AI · John Carl Aviso
                   </p>
                </div>
-            </div>
-         )}
+            </motion.div>
+            )}
+         </AnimatePresence>
 
-         <button
+         <motion.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
             onClick={() => setIsOpen(!isOpen)}
             aria-label={isOpen ? "Close chat" : "Open chat"}
-            className={`cursor-pointer h-11 px-4 bg-primary text-primary-foreground border border-border rounded-full flex items-center gap-2 text-xs font-mono tracking-tight transition-transform duration-150 hover:scale-[1.02] active:scale-[0.97] ${
+            className={`cursor-pointer h-11 px-4 bg-primary text-primary-foreground border border-border rounded-full flex items-center gap-2 text-xs font-mono tracking-tight transition-[background-color,border-color,transform] duration-200 ease-out [@media(hover:hover)]:hover:scale-[1.02] ${
                isOpen ? "hidden sm:flex" : "flex"
             }`}>
-            {isOpen ? (
-               <>
-                  <X size={14} />
-                  <span>Close</span>
-               </>
-            ) : (
-               <>
-                  <MessageSquare size={14} />
-                  <span>Ask AI</span>
-               </>
-            )}
-         </button>
+            <AnimatePresence mode="wait" initial={false}>
+               {isOpen ? (
+                  <motion.span
+                     key="close"
+                     initial={{ opacity: 0, rotate: -45, scale: 0.9 }}
+                     animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                     exit={{ opacity: 0, rotate: 45, scale: 0.9 }}
+                     transition={{ duration: 0.16, ease: CHAT_EASE }}
+                     className="inline-flex items-center gap-2">
+                     <X size={14} />
+                     <span>Close</span>
+                  </motion.span>
+               ) : (
+                  <motion.span
+                     key="open"
+                     initial={{ opacity: 0, rotate: 45, scale: 0.9 }}
+                     animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                     exit={{ opacity: 0, rotate: -45, scale: 0.9 }}
+                     transition={{ duration: 0.16, ease: CHAT_EASE }}
+                     className="inline-flex items-center gap-2">
+                     <MessageSquare size={14} />
+                     <span>Ask AI</span>
+                  </motion.span>
+               )}
+            </AnimatePresence>
+         </motion.button>
       </div>
    );
 };

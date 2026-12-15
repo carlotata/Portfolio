@@ -7,14 +7,26 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Send, CheckCircle2 } from "lucide-react";
 import { sendEmail } from "@/components/provider/actions/sendemail";
+import {
+   HumanCaptcha,
+   SUBJECT_CHOICES,
+   type SubjectChoice,
+} from "@/components/common/human-captcha";
 
 export function ContactSection() {
    const [isPending, setIsPending] = useState(false);
    const [isSuccess, setIsSuccess] = useState(false);
    const [errorMsg, setErrorMsg] = useState("");
+   const [subject, setSubject] = useState<SubjectChoice>(SUBJECT_CHOICES[0]);
+   const [captchaVerified, setCaptchaVerified] = useState(false);
+   const [captchaReset, setCaptchaReset] = useState(0);
    const formRef = useRef<HTMLFormElement>(null);
 
    async function handleSubmit(formData: FormData) {
+      if (!captchaVerified) {
+         setErrorMsg("Please complete the 'I'm not a robot' verification.");
+         return;
+      }
       setIsPending(true);
       setErrorMsg("");
       const result = await sendEmail(formData);
@@ -23,6 +35,8 @@ export function ContactSection() {
       if (result.success) {
          setIsSuccess(true);
          formRef.current?.reset();
+         setSubject(SUBJECT_CHOICES[0]);
+         setCaptchaReset((c) => c + 1);
          setTimeout(() => setIsSuccess(false), 5000);
       } else {
          setErrorMsg(result.error || "Failed to send email.");
@@ -149,18 +163,28 @@ export function ContactSection() {
                   </div>
 
                   <div>
-                     <label
-                        htmlFor="contact-subject"
-                        className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground mb-2 block">
+                     <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground mb-2 block">
                         Project / Subject
-                     </label>
-                     <Input
-                        id="contact-subject"
-                        name="subject"
-                        placeholder="Website / App / Other"
-                        required
-                        className="h-10 rounded-lg bg-background border border-border focus-visible:border-foreground text-foreground placeholder:text-muted-foreground transition-colors duration-200"
-                     />
+                     </span>
+                     <input type="hidden" name="subject" value={subject} />
+                     <div className="flex flex-wrap gap-2">
+                        {SUBJECT_CHOICES.map((choice) => {
+                           const active = subject === choice;
+                           return (
+                              <button
+                                 key={choice}
+                                 type="button"
+                                 onClick={() => setSubject(choice)}
+                                 className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] ${
+                                    active
+                                       ? "border-foreground bg-foreground text-background"
+                                       : "border-border bg-background text-muted-foreground [@media(hover:hover)]:hover:border-foreground/40 [@media(hover:hover)]:hover:text-foreground"
+                                 }`}>
+                                 {choice}
+                              </button>
+                           );
+                        })}
+                     </div>
                   </div>
 
                   <div>
@@ -172,15 +196,21 @@ export function ContactSection() {
                      <Textarea
                         id="contact-message"
                         name="message"
+                        maxLength={2000}
                         placeholder="Tell me more about your project..."
                         required
                         className="h-32 resize-none rounded-lg bg-background border border-border focus-visible:border-foreground text-foreground placeholder:text-muted-foreground transition-colors duration-200"
                      />
                   </div>
 
+                  <HumanCaptcha
+                     onVerifiedChange={setCaptchaVerified}
+                     resetSignal={captchaReset}
+                  />
+
                   <Button
                      type="submit"
-                     disabled={isPending}
+                     disabled={isPending || !captchaVerified}
                      className="cursor-pointer group w-full h-11 rounded-lg bg-foreground text-background hover:bg-foreground/90 font-mono text-xs uppercase tracking-[0.18em] transition-colors duration-200 active:scale-[0.97] flex items-center justify-center gap-2">
                      <span>{isPending ? "Sending..." : "Say Hello"}</span>
                      {!isPending && (

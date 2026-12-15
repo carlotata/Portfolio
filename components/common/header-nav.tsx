@@ -33,7 +33,7 @@ export default function Navbar() {
 
    return (
       <header
-         className={`sticky top-0 z-50 w-full transition-[padding] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none ${
+         className={`sticky top-0 z-60 w-full transition-[padding] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none ${
             scrolled ? "px-4 pt-3 sm:px-6 md:px-12" : "px-0 pt-0"
          }`}>
          <div

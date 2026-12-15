@@ -65,14 +65,14 @@ export function TechStackMosaic() {
 
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-md mb-7">
                Languages, frameworks, and design tools powering my 17 GitHub
-               projects. Drag or click anywhere to pause.
+               projects.
             </p>
 
             <Link
                href="/about"
-               className="group pointer-events-auto inline-flex h-10 items-center justify-center gap-2 rounded-md border border-foreground bg-foreground text-background px-5 text-sm font-medium transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-foreground/90 active:scale-[0.97]">
+               className="group pointer-events-auto inline-flex h-10 items-center justify-center gap-2 rounded-md border border-foreground bg-foreground text-background px-4 sm:px-5 text-xs sm:text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 ease-out [@media(hover:hover)]:hover:bg-foreground/90 active:scale-[0.97]">
                <span>Full Stack &amp; About</span>
-               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
+               <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
             </Link>
          </div>
       </section>

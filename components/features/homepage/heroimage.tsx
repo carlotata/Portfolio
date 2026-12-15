@@ -19,8 +19,8 @@ const VERTEX_SHADER = /* glsl */ `
 
   void main() {
     float localP = clamp((uProgress - aDelay) / max(0.001, 1.0 - aDelay), 0.0, 1.0);
-    // Exponential ease-out: 1 - (1 - t)^4
-    float eased = 1.0 - pow(1.0 - localP, 4.0);
+    // Smooth cubic ease-out so particles stay fluid right into the crossfade
+    float eased = 1.0 - pow(1.0 - localP, 3.0);
 
     vec3 pos = mix(aStartPos, position, eased);
 
@@ -226,8 +226,9 @@ export function HeroImage() {
          scene.add(points);
 
          const startTime = performance.now();
-         const morphDurationMs = 1150;
-         const crossfadeMs = 320;
+         const morphDurationMs = 980;
+         const crossfadeStartProgress = 0.62;
+         const crossfadeMs = 460;
          let markedRevealed = false;
 
          const animate = (now: number) => {
@@ -249,21 +250,22 @@ export function HeroImage() {
                pointsMaterial.uniforms.uProgress.value = progress;
                pointsMaterial.uniforms.uTime.value = elapsed * 0.001;
 
-               if (progress >= 0.84 && !markedRevealed) {
-                  markedRevealed = true;
-                  setRevealed(true);
-               }
+               if (progress >= crossfadeStartProgress) {
+                  if (!markedRevealed) {
+                     markedRevealed = true;
+                     setRevealed(true);
+                  }
+                  const crossfadeElapsed =
+                     elapsed - morphDurationMs * crossfadeStartProgress;
+                  const fade = Math.min(1, Math.max(0, crossfadeElapsed / crossfadeMs));
+                  // Smoothstep fade-out so particles dissolve seamlessly into the portrait
+                  pointsMaterial.uniforms.uFadeOut.value =
+                     fade * fade * (3 - 2 * fade);
 
-               if (elapsed > morphDurationMs) {
-                  const fade = Math.min(
-                     1,
-                     (elapsed - morphDurationMs) / crossfadeMs,
-                  );
-                  pointsMaterial.uniforms.uFadeOut.value = fade;
                   if (fade >= 1) {
                      renderer.render(scene, camera);
                      rafId = null;
-                     // Free WebGL context immediately once portrait is fully revealed
+                     // Free WebGL context once portrait is fully revealed
                      window.removeEventListener("pointermove", onPointerMove);
                      pointsGeometry?.dispose();
                      pointsMaterial?.dispose();
