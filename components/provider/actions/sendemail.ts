@@ -1,14 +1,13 @@
 "use server";
 
+import { createHash } from "crypto";
 import { headers } from "next/headers";
 import { Resend } from "resend";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-
-// Official Cloudflare Turnstile "Always Passes" test secret for local dev only
-const DEV_TEST_SECRET_KEY = "1x0000000000000000000000000000000AA";
+const POW_PREFIX = "000";
 
 const ALLOWED_SUBJECTS = new Set([
    "Web Application",
@@ -116,38 +115,24 @@ function sanitizePlainText(value: string): string {
       .trim();
 }
 
-async function verifyTurnstileToken(
-   token: string,
-   ip: string,
-): Promise<boolean> {
-   const secret =
-      process.env.TURNSTILE_SECRET_KEY ||
-      (process.env.NODE_ENV !== "production" ? DEV_TEST_SECRET_KEY : "");
+function verifyProofOfWork(
+   salt: string,
+   nonce: string,
+   issuedAt: string,
+): boolean {
+   if (!salt || !nonce || !issuedAt) return false;
+   if (!/^[a-f0-9]{24}$/i.test(salt) || !/^\d+$/.test(nonce)) return false;
 
-   if (!secret || !token) return false;
+   const ts = Number.parseInt(issuedAt, 10);
+   if (Number.isNaN(ts)) return false;
+   const ageMs = Date.now() - ts;
+   // Challenge must be solved within the last 10 minutes
+   if (ageMs < 0 || ageMs > 10 * 60_000) return false;
 
-   try {
-      const body = new URLSearchParams({
-         secret,
-         response: token,
-         ...(ip && ip !== "unknown" ? { remoteip: ip } : {}),
-      });
-
-      const res = await fetch(
-         "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-         {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body,
-         },
-      );
-
-      if (!res.ok) return false;
-      const data = (await res.json()) as { success?: boolean };
-      return data.success === true;
-   } catch {
-      return false;
-   }
+   const hash = createHash("sha256")
+      .update(`${salt}:${issuedAt}:${nonce}`)
+      .digest("hex");
+   return hash.startsWith(POW_PREFIX);
 }
 
 export async function sendEmail(formData: FormData) {
@@ -184,12 +169,11 @@ export async function sendEmail(formData: FormData) {
       return { error: "Verification failed." };
    }
 
-   // 3. Real Cloudflare Turnstile server-side verification
-   const turnstileToken = String(
-      formData.get("cf-turnstile-response") ?? "",
-   ).trim();
-   const isHuman = await verifyTurnstileToken(turnstileToken, ip);
-   if (!isHuman) {
+   // 3. Cryptographic SHA-256 Proof-of-Work verification
+   const powSalt = String(formData.get("powSalt") ?? "").trim();
+   const powNonce = String(formData.get("powNonce") ?? "").trim();
+   const powIssuedAt = String(formData.get("powIssuedAt") ?? "").trim();
+   if (!verifyProofOfWork(powSalt, powNonce, powIssuedAt)) {
       return { error: "Please complete the 'I'm not a robot' verification." };
    }
 

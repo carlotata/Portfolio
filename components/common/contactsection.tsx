@@ -1,12 +1,20 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Image from "next/image";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, CheckCircle2 } from "lucide-react";
+import {
+   Send,
+   CheckCircle2,
+   Mail,
+   MapPin,
+   Copy,
+   Check,
+   ArrowUpRight,
+   Github,
+} from "lucide-react";
 import { sendEmail } from "@/components/provider/actions/sendemail";
 import {
    HumanCaptcha,
@@ -14,27 +22,10 @@ import {
    type SubjectChoice,
 } from "@/components/common/human-captcha";
 
-const STUDIO_FRAMES = [
-   {
-      src: "/additionals/contact-frame-1.jpg",
-      alt: "Minimalist warm monochrome studio desk corner",
-      caption: "01 · Studio Craft",
-   },
-   {
-      src: "/additionals/contact-frame-2.jpg",
-      alt: "Minimalist architectural stone sculpture on linen shelf",
-      caption: "02 · Quiet Systems",
-   },
-   {
-      src: "/additionals/contact-frame-3.jpg",
-      alt: "Soft diagonal daylight shadow on warm plaster wall",
-      caption: "03 · Editorial Detail",
-   },
-] as const;
+const CONTACT_EMAIL = "avisojohn040@gmail.com";
 
 export function ContactSection() {
-   const prefersReducedMotion = useReducedMotion();
-   const [activeFrame, setActiveFrame] = useState(0);
+   const [copied, setCopied] = useState(false);
    const [isPending, setIsPending] = useState(false);
    const [isSuccess, setIsSuccess] = useState(false);
    const [errorMsg, setErrorMsg] = useState("");
@@ -50,13 +41,15 @@ export function ContactSection() {
    }>({});
    const formRef = useRef<HTMLFormElement>(null);
 
-   useEffect(() => {
-      if (prefersReducedMotion) return;
-      const interval = setInterval(() => {
-         setActiveFrame((prev) => (prev + 1) % STUDIO_FRAMES.length);
-      }, 4200);
-      return () => clearInterval(interval);
-   }, [prefersReducedMotion]);
+   async function handleCopyEmail() {
+      try {
+         await navigator.clipboard.writeText(CONTACT_EMAIL);
+         setCopied(true);
+         setTimeout(() => setCopied(false), 2000);
+      } catch {
+         // Clipboard unavailable
+      }
+   }
 
    useEffect(() => {
       if (cooldownSec <= 0) return;
@@ -167,47 +160,56 @@ export function ContactSection() {
                   </p>
                </div>
 
-               {/* Multi-frame Nano Banana Editorial Visual Loop */}
-               <div className="relative w-full aspect-4/3 rounded-lg border border-border overflow-hidden bg-secondary">
-                  {STUDIO_FRAMES.map((frame, idx) => {
-                     const isActive = idx === activeFrame;
-                     return (
-                        <div
-                           key={frame.src}
-                           aria-hidden={!isActive}
-                           className={`absolute inset-0 transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
-                              isActive
-                                 ? "opacity-100 scale-100"
-                                 : "opacity-0 scale-[1.04]"
-                           }`}>
-                           <Image
-                              src={frame.src}
-                              alt={frame.alt}
-                              fill
-                              sizes="(max-width: 768px) 100vw, 400px"
-                              className="object-cover"
-                           />
-                        </div>
-                     );
-                  })}
-
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-background/80 via-background/30 to-transparent px-3.5 py-2.5">
-                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground">
-                        {STUDIO_FRAMES[activeFrame].caption}
-                     </span>
-                     <div className="flex items-center gap-1.5">
-                        {STUDIO_FRAMES.map((f, idx) => (
-                           <span
-                              key={f.src}
-                              className={`h-1 rounded-full transition-[width,background-color] duration-300 ${
-                                 idx === activeFrame
-                                    ? "w-4 bg-foreground"
-                                    : "w-1.5 bg-foreground/30"
-                              }`}
-                           />
-                        ))}
+               {/* Direct Editorial Contact Details */}
+               <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3.5 py-2.5">
+                     <div className="flex items-center gap-2.5 min-w-0">
+                        <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <a
+                           href={`mailto:${CONTACT_EMAIL}`}
+                           className="text-xs font-medium text-foreground truncate hover:underline">
+                           {CONTACT_EMAIL}
+                        </a>
                      </div>
+                     <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        aria-label="Copy email"
+                        className="cursor-pointer inline-flex items-center gap-1 shrink-0 rounded border border-border bg-background px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors duration-150 active:scale-[0.97]">
+                        {copied ? (
+                           <>
+                              <Check className="h-3 w-3 text-emerald-500" />
+                              <span>Copied</span>
+                           </>
+                        ) : (
+                           <>
+                              <Copy className="h-3 w-3" />
+                              <span>Copy</span>
+                           </>
+                        )}
+                     </button>
                   </div>
+
+                  <div className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-3.5 py-2.5">
+                     <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
+                     <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                        Cebu City, PH · PHT (UTC+8)
+                     </span>
+                  </div>
+
+                  <a
+                     href="https://github.com/carlotata"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     className="group flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3.5 py-2.5 transition-colors duration-150 hover:border-foreground/40 active:scale-[0.99]">
+                     <div className="flex items-center gap-2.5 min-w-0">
+                        <Github className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
+                        <span className="text-xs font-medium text-foreground">
+                           github.com/carlotata
+                        </span>
+                     </div>
+                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
                </div>
 
                <div className="pt-6 border-t border-border">
