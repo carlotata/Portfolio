@@ -188,7 +188,7 @@ export function ProjectLayout() {
                   </button>
                </div>
 
-               <div className="rounded-lg border border-border bg-card/85 backdrop-blur-md shadow-sm">
+               <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card/85 backdrop-blur-md shadow-sm">
                   <ModeToggle />
                </div>
             </div>

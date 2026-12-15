@@ -167,7 +167,7 @@ export function ContactSection() {
                         Project / Subject
                      </span>
                      <input type="hidden" name="subject" value={subject} />
-                     <div className="flex flex-wrap gap-2">
+                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {SUBJECT_CHOICES.map((choice) => {
                            const active = subject === choice;
                            return (
@@ -175,7 +175,7 @@ export function ContactSection() {
                                  key={choice}
                                  type="button"
                                  onClick={() => setSubject(choice)}
-                                 className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] ${
+                                 className={`cursor-pointer w-full rounded-md border px-2.5 py-2 text-center text-xs font-medium truncate transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] ${
                                     active
                                        ? "border-foreground bg-foreground text-background"
                                        : "border-border bg-background text-muted-foreground [@media(hover:hover)]:hover:border-foreground/40 [@media(hover:hover)]:hover:text-foreground"

@@ -125,7 +125,7 @@ export default function ContactPage() {
             </motion.header>
 
             {/* Two-Column Unified Studio Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
                {/* Left: Resend Message Form */}
                <motion.div
                   initial={{ opacity: 0, y: 16 }}
@@ -221,7 +221,7 @@ export default function ContactPage() {
                            Project / Subject
                         </span>
                         <input type="hidden" name="subject" value={subject} />
-                        <div className="flex flex-wrap gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                            {SUBJECT_CHOICES.map((choice) => {
                               const active = subject === choice;
                               return (
@@ -229,7 +229,7 @@ export default function ContactPage() {
                                     key={choice}
                                     type="button"
                                     onClick={() => setSubject(choice)}
-                                    className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] ${
+                                    className={`cursor-pointer w-full rounded-md border px-2.5 py-2 text-center text-xs font-medium truncate transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] ${
                                        active
                                           ? "border-foreground bg-foreground text-background"
                                           : "border-border bg-background text-muted-foreground [@media(hover:hover)]:hover:border-foreground/40 [@media(hover:hover)]:hover:text-foreground"
@@ -374,8 +374,8 @@ export default function ContactPage() {
                   </div>
 
                   {/* Compact Full-Color Google Map */}
-                  <div className="border border-border rounded-xl bg-card overflow-hidden">
-                     <div className="relative w-full h-52 sm:h-56 bg-secondary">
+                  <div className="border border-border rounded-xl bg-card overflow-hidden flex flex-col flex-1">
+                     <div className="relative w-full flex-1 min-h-[220px] bg-secondary">
                         <div
                            aria-hidden="true"
                            className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-secondary transition-opacity duration-250 ease-out ${

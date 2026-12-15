@@ -22,6 +22,7 @@ declare global {
             options: {
                sitekey: string;
                theme?: "light" | "dark" | "auto";
+               size?: "normal" | "compact" | "flexible";
                callback?: (token: string) => void;
                "expired-callback"?: () => void;
                "error-callback"?: () => void;
@@ -102,6 +103,7 @@ export function HumanCaptcha({
       const widgetId = window.turnstile.render(containerRef.current, {
          sitekey: SITE_KEY,
          theme: resolvedTheme === "dark" ? "dark" : "light",
+         size: "flexible",
          callback: (newToken: string) => {
             setToken(newToken);
             onVerifiedRef.current?.(true);
@@ -161,7 +163,7 @@ export function HumanCaptcha({
             className="hidden"
          />
          <input type="hidden" name="cf-turnstile-response" value={token} />
-         <div ref={containerRef} className="min-h-[65px]" />
+         <div ref={containerRef} className="w-full min-h-[65px]" />
       </div>
    );
 }
