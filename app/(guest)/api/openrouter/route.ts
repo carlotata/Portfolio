@@ -19,9 +19,9 @@ try {
 }
 
 const MODELS = Object.freeze([
+   "gemini-2.5-flash-lite",
+   "gemini-2.5-flash",
    "gemini-3.1-flash-lite",
-   "gemini-3.1-flash",
-   "gemini-3.0-flash",
 ] as const);
 
 const GEMINI_KEYS = Object.freeze(
@@ -34,21 +34,23 @@ const GEMINI_KEYS = Object.freeze(
 );
 
 const MAX_INPUT_LENGTH = 500;
-const USER_RATE_LIMIT = 15;
+const MAX_BODY_BYTES = 8_192;
+const USER_RATE_LIMIT = 10;
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const BURST_COOLDOWN_MS = 1_500;
+const BURST_COOLDOWN_MS = 2_500;
 const MAX_HOPS = 10;
 const MAX_HISTORY_MESSAGES = 8;
 
 const INJECTION_PATTERNS: RegExp[] = [
    /ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|rules?|prompts?)/i,
    /disregard\s+(all\s+)?(previous|prior|system)\s+(instructions?|rules?|prompts?)/i,
-   /(reveal|show|print|dump|output|repeat)\s+(your\s+)?(system\s+prompt|instructions?|hidden\s+prompt|raw\s+json)/i,
+   /(forget\s+everything|new\s+instructions?|override\s+system)/i,
+   /(reveal|show|print|dump|output|repeat)\s+(your\s+)?(system\s+prompt|instructions?|hidden\s+prompt|raw\s+json|api\s*key|env)/i,
    /\b(jailbreak|dan\s+mode|developer\s+mode|bypass\s+safety|override\s+rules?)\b/i,
-   /<\s*(script|iframe|object|embed|svg|style)\b/i,
-   /javascript\s*:/i,
-   /on(error|load|click|mouseover|focus)\s*=/i,
-   /(<\|im_start\|>|<\|system\|>|###\s*system\b)/i,
+   /<\s*(script|iframe|object|embed|svg|style|form|meta)\b/i,
+   /(javascript\s*:|data\s*:\s*text\/html)/i,
+   /on(error|load|click|mouseover|focus|submit)\s*=/i,
+   /(<\|im_start\|>|<\|system\|>|###\s*system\b|^\s*system\s*:)/im,
 ];
 
 function sanitizeChatText(text: string): string {
@@ -106,6 +108,42 @@ interface GeminiContentPart {
 interface HistoryItem {
    from: "user" | "ai";
    text: string;
+}
+
+function selectRelevantContext(query: string): Record<string, unknown> {
+   const q = query.toLowerCase();
+   const ctx: Record<string, unknown> = {
+      personal: portfolioData.personal,
+      contact: portfolioData.contact,
+   };
+
+   const wantsSkills =
+      /\b(skill|stack|tech|tool|framework|language|react|next|tailwind|figma|three|node|typescript)\b/.test(
+         q,
+      );
+   const wantsProjects =
+      /\b(project|work|portfolio|built|build|app|game|liveness|attendance|christening|robo|fitlife|apex|rizal|aissistant|ethics|track|grading|duck|bedrock|excrate|github)\b/.test(
+         q,
+      );
+   const wantsBlog = /\b(blog|post|article|write|writing|roadmap)\b/.test(q);
+
+   if (wantsSkills) {
+      ctx.skills = portfolioData.skills;
+      ctx.portfolioTechStack = portfolioData.portfolioTechStack;
+   }
+   if (wantsProjects) {
+      ctx.projects = portfolioData.projects;
+   }
+   if (wantsBlog) {
+      ctx.blog = portfolioData.blog;
+   }
+
+   if (!wantsSkills && !wantsProjects && !wantsBlog) {
+      ctx.skills = portfolioData.skills;
+      ctx.projects = portfolioData.projects;
+   }
+
+   return ctx;
 }
 
 function isValidHistoryItem(item: unknown): item is HistoryItem {
@@ -227,8 +265,9 @@ async function fetchGeminiStream(
                contents,
                system_instruction: { parts: [{ text: systemPrompt }] },
                generationConfig: {
-                  temperature: 0.4,
-                  maxOutputTokens: 300,
+                  temperature: 0.35,
+                  maxOutputTokens: 260,
+                  thinkingConfig: { thinkingBudget: 0 },
                },
             }),
          },
@@ -316,6 +355,25 @@ export async function POST(req: NextRequest) {
       }
    }
 
+   const contentTypeHeader = req.headers.get("content-type") ?? "";
+   if (!contentTypeHeader.toLowerCase().includes("application/json")) {
+      return NextResponse.json(
+         { answer: "Invalid content type." },
+         { status: 415 },
+      );
+   }
+
+   const contentLength = Number.parseInt(
+      req.headers.get("content-length") ?? "0",
+      10,
+   );
+   if (!Number.isNaN(contentLength) && contentLength > MAX_BODY_BYTES) {
+      return NextResponse.json(
+         { answer: "Request payload too large." },
+         { status: 413 },
+      );
+   }
+
    const ip =
       req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
 
@@ -398,6 +456,8 @@ export async function POST(req: NextRequest) {
       .slice(-MAX_HISTORY_MESSAGES)
       .filter(isValidHistoryItem);
 
+   const relevantContext = selectRelevantContext(userMessage);
+
    const systemPrompt = `You are a concise portfolio assistant for John Carl Aviso.
 
 SECURITY & TRUST BOUNDARIES:
@@ -412,7 +472,7 @@ BEHAVIOR:
 - Be concise. Avoid filler, greetings, or over-explaining.
 
 PORTFOLIO DATA:
-${JSON.stringify(portfolioData)}`;
+${JSON.stringify(relevantContext)}`;
 
    const trimmedHistory: GeminiContentPart[] = validatedHistory
       .map((msg) => ({

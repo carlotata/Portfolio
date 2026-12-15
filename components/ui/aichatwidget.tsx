@@ -144,6 +144,8 @@ const ChatWidget = () => {
    const [input, setInput] = useState("");
    const [loading, setLoading] = useState(false);
    const [streaming, setStreaming] = useState(false);
+   const [cooldownUntil, setCooldownUntil] = useState(0);
+   const [isCoolingDown, setIsCoolingDown] = useState(false);
    const bottomRef = useRef<HTMLDivElement>(null);
    const inputRef = useRef<HTMLInputElement>(null);
    const abortControllerRef = useRef<AbortController | null>(null);
@@ -177,6 +179,19 @@ const ChatWidget = () => {
    }, [messages, loading]);
 
    useEffect(() => {
+      if (cooldownUntil <= Date.now()) {
+         setIsCoolingDown(false);
+         return;
+      }
+      setIsCoolingDown(true);
+      const timer = setTimeout(
+         () => setIsCoolingDown(false),
+         cooldownUntil - Date.now(),
+      );
+      return () => clearTimeout(timer);
+   }, [cooldownUntil]);
+
+   useEffect(() => {
       return () => {
          abortControllerRef.current?.abort();
       };
@@ -195,8 +210,9 @@ const ChatWidget = () => {
    const sendMessage = useCallback(
       async (overrideText?: string) => {
          const textToSend = (overrideText ?? input).trim();
-         if (!textToSend || loading) return;
+         if (!textToSend || loading || isCoolingDown) return;
 
+         setCooldownUntil(Date.now() + 2500);
          const currentMessages = messages;
 
          setMessages((prev) => [...prev, { from: "user", text: textToSend }]);
@@ -311,7 +327,7 @@ const ChatWidget = () => {
             abortControllerRef.current = null;
          }
       },
-      [input, loading, messages],
+      [input, isCoolingDown, loading, messages],
    );
 
    return (
@@ -433,7 +449,7 @@ const ChatWidget = () => {
                      />
                      <button
                         onClick={() => sendMessage()}
-                        disabled={loading || !input.trim()}
+                        disabled={loading || isCoolingDown || !input.trim()}
                         aria-label="Send message"
                         className="bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed p-1.5 rounded-lg transition-opacity duration-150 active:scale-[0.97] cursor-pointer">
                         <ArrowUp size={14} />

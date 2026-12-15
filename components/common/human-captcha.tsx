@@ -6,9 +6,9 @@ import { useTheme } from "next-themes";
 export const SUBJECT_CHOICES = [
    "Web Application",
    "UI/UX Design",
-   "Portfolio / Landing Page",
-   "Full-Stack Collaboration",
-   "Freelance Inquiry",
+   "Landing Page",
+   "Collaboration",
+   "Freelance",
    "Other",
 ] as const;
 

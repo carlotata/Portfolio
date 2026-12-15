@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
    Send,
@@ -59,13 +59,50 @@ export default function ContactPage() {
    const [subject, setSubject] = useState<SubjectChoice>(SUBJECT_CHOICES[0]);
    const [captchaVerified, setCaptchaVerified] = useState(false);
    const [captchaReset, setCaptchaReset] = useState(0);
+   const [cooldownSec, setCooldownSec] = useState(0);
+   const [fieldErrors, setFieldErrors] = useState<{
+      name?: string;
+      email?: string;
+      message?: string;
+      captcha?: string;
+   }>({});
    const formRef = useRef<HTMLFormElement>(null);
 
+   useEffect(() => {
+      if (cooldownSec <= 0) return;
+      const timer = setInterval(() => {
+         setCooldownSec((prev) => (prev > 1 ? prev - 1 : 0));
+      }, 1000);
+      return () => clearInterval(timer);
+   }, [cooldownSec]);
+
    async function handleSubmit(formData: FormData) {
+      if (cooldownSec > 0) return;
+
+      const name = String(formData.get("name") ?? "").trim();
+      const email = String(formData.get("email") ?? "").trim();
+      const message = String(formData.get("message") ?? "").trim();
+      const nextErrors: typeof fieldErrors = {};
+
+      if (name.length < 2) {
+         nextErrors.name = "Please enter your name (at least 2 characters).";
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+         nextErrors.email = "Please enter a valid email address.";
+      }
+      if (message.length < 10) {
+         nextErrors.message = "Please write at least 10 characters.";
+      }
       if (!captchaVerified) {
-         setErrorMsg("Please complete the 'I'm not a robot' verification.");
+         nextErrors.captcha = "Please verify that you are not a robot.";
+      }
+
+      if (Object.keys(nextErrors).length > 0) {
+         setFieldErrors(nextErrors);
          return;
       }
+
+      setFieldErrors({});
       setIsPending(true);
       setErrorMsg("");
       const result = await sendEmail(formData);
@@ -76,6 +113,7 @@ export default function ContactPage() {
          formRef.current?.reset();
          setSubject(SUBJECT_CHOICES[0]);
          setCaptchaReset((c) => c + 1);
+         setCooldownSec(30);
          setTimeout(() => setIsSuccess(false), 5000);
       } else {
          setErrorMsg(result.error || "Failed to send email.");
@@ -182,6 +220,7 @@ export default function ContactPage() {
                   <form
                      ref={formRef}
                      action={handleSubmit}
+                     noValidate
                      className="space-y-5">
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -193,10 +232,23 @@ export default function ContactPage() {
                            <Input
                               id="contact-name"
                               name="name"
+                              maxLength={100}
                               placeholder="John Doe"
-                              required
+                              onChange={() =>
+                                 fieldErrors.name &&
+                                 setFieldErrors((p) => ({
+                                    ...p,
+                                    name: undefined,
+                                 }))
+                              }
+                              aria-invalid={Boolean(fieldErrors.name)}
                               className="h-10 rounded-lg bg-background border border-border focus-visible:border-foreground text-foreground placeholder:text-muted-foreground transition-colors duration-200"
                            />
+                           {fieldErrors.name && (
+                              <p className="mt-1.5 text-xs text-destructive">
+                                 {fieldErrors.name}
+                              </p>
+                           )}
                         </div>
 
                         <div>
@@ -209,10 +261,23 @@ export default function ContactPage() {
                               id="contact-email"
                               name="email"
                               type="email"
+                              maxLength={160}
                               placeholder="hello@example.com"
-                              required
+                              onChange={() =>
+                                 fieldErrors.email &&
+                                 setFieldErrors((p) => ({
+                                    ...p,
+                                    email: undefined,
+                                 }))
+                              }
+                              aria-invalid={Boolean(fieldErrors.email)}
                               className="h-10 rounded-lg bg-background border border-border focus-visible:border-foreground text-foreground placeholder:text-muted-foreground transition-colors duration-200"
                            />
+                           {fieldErrors.email && (
+                              <p className="mt-1.5 text-xs text-destructive">
+                                 {fieldErrors.email}
+                              </p>
+                           )}
                         </div>
                      </div>
 
@@ -252,22 +317,55 @@ export default function ContactPage() {
                            name="message"
                            maxLength={2000}
                            placeholder="Tell me about your project, timeline, or idea..."
-                           required
+                           onChange={() =>
+                              fieldErrors.message &&
+                              setFieldErrors((p) => ({
+                                 ...p,
+                                 message: undefined,
+                              }))
+                           }
+                           aria-invalid={Boolean(fieldErrors.message)}
                            className="h-36 resize-none rounded-lg bg-background border border-border focus-visible:border-foreground text-foreground placeholder:text-muted-foreground transition-colors duration-200"
                         />
+                        {fieldErrors.message && (
+                           <p className="mt-1.5 text-xs text-destructive">
+                              {fieldErrors.message}
+                           </p>
+                        )}
                      </div>
 
-                     <HumanCaptcha
-                        onVerifiedChange={setCaptchaVerified}
-                        resetSignal={captchaReset}
-                     />
+                     <div>
+                        <HumanCaptcha
+                           onVerifiedChange={(ok) => {
+                              setCaptchaVerified(ok);
+                              if (ok && fieldErrors.captcha) {
+                                 setFieldErrors((p) => ({
+                                    ...p,
+                                    captcha: undefined,
+                                 }));
+                              }
+                           }}
+                           resetSignal={captchaReset}
+                        />
+                        {fieldErrors.captcha && (
+                           <p className="mt-1.5 text-xs text-destructive">
+                              {fieldErrors.captcha}
+                           </p>
+                        )}
+                     </div>
 
                      <Button
                         type="submit"
-                        disabled={isPending || !captchaVerified}
+                        disabled={isPending || cooldownSec > 0}
                         className="cursor-pointer group w-full h-11 rounded-lg bg-foreground text-background [@media(hover:hover)]:hover:bg-foreground/90 font-mono text-xs uppercase tracking-[0.18em] transition-[background-color,transform] duration-200 ease-out active:scale-[0.97] flex items-center justify-center gap-2">
-                        <span>{isPending ? "Sending..." : "Send Message"}</span>
-                        {!isPending && (
+                        <span>
+                           {isPending
+                              ? "Sending..."
+                              : cooldownSec > 0
+                                ? `Wait ${cooldownSec}s`
+                                : "Send Message"}
+                        </span>
+                        {!isPending && cooldownSec === 0 && (
                            <Send
                               size={14}
                               className="transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-1"
