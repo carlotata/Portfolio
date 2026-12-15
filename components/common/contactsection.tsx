@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +14,27 @@ import {
    type SubjectChoice,
 } from "@/components/common/human-captcha";
 
+const STUDIO_FRAMES = [
+   {
+      src: "/additionals/contact-frame-1.jpg",
+      alt: "Minimalist warm monochrome studio desk corner",
+      caption: "01 · Studio Craft",
+   },
+   {
+      src: "/additionals/contact-frame-2.jpg",
+      alt: "Minimalist architectural stone sculpture on linen shelf",
+      caption: "02 · Quiet Systems",
+   },
+   {
+      src: "/additionals/contact-frame-3.jpg",
+      alt: "Soft diagonal daylight shadow on warm plaster wall",
+      caption: "03 · Editorial Detail",
+   },
+] as const;
+
 export function ContactSection() {
+   const prefersReducedMotion = useReducedMotion();
+   const [activeFrame, setActiveFrame] = useState(0);
    const [isPending, setIsPending] = useState(false);
    const [isSuccess, setIsSuccess] = useState(false);
    const [errorMsg, setErrorMsg] = useState("");
@@ -28,6 +49,14 @@ export function ContactSection() {
       captcha?: string;
    }>({});
    const formRef = useRef<HTMLFormElement>(null);
+
+   useEffect(() => {
+      if (prefersReducedMotion) return;
+      const interval = setInterval(() => {
+         setActiveFrame((prev) => (prev + 1) % STUDIO_FRAMES.length);
+      }, 4200);
+      return () => clearInterval(interval);
+   }, [prefersReducedMotion]);
 
    useEffect(() => {
       if (cooldownSec <= 0) return;
@@ -136,6 +165,49 @@ export function ContactSection() {
                      Send me a message and let&apos;s turn your vision into
                      reality.
                   </p>
+               </div>
+
+               {/* Multi-frame Nano Banana Editorial Visual Loop */}
+               <div className="relative w-full aspect-4/3 rounded-lg border border-border overflow-hidden bg-secondary">
+                  {STUDIO_FRAMES.map((frame, idx) => {
+                     const isActive = idx === activeFrame;
+                     return (
+                        <div
+                           key={frame.src}
+                           aria-hidden={!isActive}
+                           className={`absolute inset-0 transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+                              isActive
+                                 ? "opacity-100 scale-100"
+                                 : "opacity-0 scale-[1.04]"
+                           }`}>
+                           <Image
+                              src={frame.src}
+                              alt={frame.alt}
+                              fill
+                              sizes="(max-width: 768px) 100vw, 400px"
+                              className="object-cover"
+                           />
+                        </div>
+                     );
+                  })}
+
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-background/80 via-background/30 to-transparent px-3.5 py-2.5">
+                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground">
+                        {STUDIO_FRAMES[activeFrame].caption}
+                     </span>
+                     <div className="flex items-center gap-1.5">
+                        {STUDIO_FRAMES.map((f, idx) => (
+                           <span
+                              key={f.src}
+                              className={`h-1 rounded-full transition-[width,background-color] duration-300 ${
+                                 idx === activeFrame
+                                    ? "w-4 bg-foreground"
+                                    : "w-1.5 bg-foreground/30"
+                              }`}
+                           />
+                        ))}
+                     </div>
+                  </div>
                </div>
 
                <div className="pt-6 border-t border-border">

@@ -55,6 +55,7 @@ export function HumanCaptcha({
    const { resolvedTheme } = useTheme();
    const [token, setToken] = useState("");
    const [scriptReady, setScriptReady] = useState(false);
+   const [widgetLoaded, setWidgetLoaded] = useState(false);
 
    useEffect(() => {
       onVerifiedRef.current = onVerifiedChange;
@@ -100,12 +101,16 @@ export function HumanCaptcha({
          widgetIdRef.current = null;
       }
 
+      const isNarrowMobile =
+         typeof window !== "undefined" && window.innerWidth < 380;
+
       const widgetId = window.turnstile.render(containerRef.current, {
          sitekey: SITE_KEY,
          theme: resolvedTheme === "dark" ? "dark" : "light",
-         size: "flexible",
+         size: isNarrowMobile ? "compact" : "flexible",
          callback: (newToken: string) => {
             setToken(newToken);
+            setWidgetLoaded(true);
             onVerifiedRef.current?.(true);
          },
          "expired-callback": () => {
@@ -118,8 +123,10 @@ export function HumanCaptcha({
          },
       });
       widgetIdRef.current = widgetId;
+      const loadedTimer = window.setTimeout(() => setWidgetLoaded(true), 450);
 
       return () => {
+         window.clearTimeout(loadedTimer);
          if (widgetIdRef.current && window.turnstile) {
             try {
                window.turnstile.remove(widgetIdRef.current);
@@ -163,7 +170,21 @@ export function HumanCaptcha({
             className="hidden"
          />
          <input type="hidden" name="cf-turnstile-response" value={token} />
-         <div ref={containerRef} className="w-full min-h-[65px]" />
+         <div className="relative w-full min-h-[68px] overflow-visible">
+            {!widgetLoaded && (
+               <div
+                  aria-hidden="true"
+                  className="absolute inset-0 flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-4">
+                  <div className="flex items-center gap-2.5">
+                     <span className="h-4 w-4 rounded-full border-2 border-muted-foreground/30 border-t-foreground animate-spin" />
+                     <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                        Loading security check…
+                     </span>
+                  </div>
+               </div>
+            )}
+            <div ref={containerRef} className="w-full" />
+         </div>
       </div>
    );
 }
