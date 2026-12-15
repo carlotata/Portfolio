@@ -43,23 +43,33 @@ export function ContactSection() {
       const name = String(formData.get("name") ?? "").trim();
       const email = String(formData.get("email") ?? "").trim();
       const message = String(formData.get("message") ?? "").trim();
-      const nextErrors: typeof fieldErrors = {};
-
       if (name.length < 2) {
-         nextErrors.name = "Please enter your name (at least 2 characters).";
+         setFieldErrors({
+            name: "Please enter your name (at least 2 characters).",
+         });
+         formRef.current
+            ?.querySelector<HTMLInputElement>("#contact-name")
+            ?.focus();
+         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-         nextErrors.email = "Please enter a valid email address.";
+         setFieldErrors({ email: "Please enter a valid email address." });
+         formRef.current
+            ?.querySelector<HTMLInputElement>("#contact-email")
+            ?.focus();
+         return;
       }
       if (message.length < 10) {
-         nextErrors.message = "Please write at least 10 characters.";
+         setFieldErrors({ message: "Please write at least 10 characters." });
+         formRef.current
+            ?.querySelector<HTMLTextAreaElement>("#contact-message")
+            ?.focus();
+         return;
       }
       if (!captchaVerified) {
-         nextErrors.captcha = "Please verify that you are not a robot.";
-      }
-
-      if (Object.keys(nextErrors).length > 0) {
-         setFieldErrors(nextErrors);
+         setFieldErrors({
+            captcha: "Please verify that you are not a robot.",
+         });
          return;
       }
 
