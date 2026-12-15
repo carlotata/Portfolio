@@ -59,9 +59,11 @@ export function ContactSection() {
       return () => clearInterval(timer);
    }, [cooldownSec]);
 
-   async function handleSubmit(formData: FormData) {
+   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+      e.preventDefault();
       if (cooldownSec > 0) return;
 
+      const formData = new FormData(e.currentTarget);
       const name = String(formData.get("name") ?? "").trim();
       const email = String(formData.get("email") ?? "").trim();
       const message = String(formData.get("message") ?? "").trim();
@@ -254,7 +256,7 @@ export function ContactSection() {
 
                <form
                   ref={formRef}
-                  action={handleSubmit}
+                  onSubmit={handleSubmit}
                   noValidate
                   className="space-y-5">
                   <div>

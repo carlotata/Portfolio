@@ -76,9 +76,11 @@ export default function ContactPage() {
       return () => clearInterval(timer);
    }, [cooldownSec]);
 
-   async function handleSubmit(formData: FormData) {
+   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+      e.preventDefault();
       if (cooldownSec > 0) return;
 
+      const formData = new FormData(e.currentTarget);
       const name = String(formData.get("name") ?? "").trim();
       const email = String(formData.get("email") ?? "").trim();
       const message = String(formData.get("message") ?? "").trim();
@@ -229,7 +231,7 @@ export default function ContactPage() {
 
                   <form
                      ref={formRef}
-                     action={handleSubmit}
+                     onSubmit={handleSubmit}
                      noValidate
                      className="space-y-5">
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
