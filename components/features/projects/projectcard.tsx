@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -28,7 +28,15 @@ interface ProjectCardProps {
 }
 
 export function ProjectCard({ project, onClick }: ProjectCardProps) {
+   const imgRef = useRef<HTMLImageElement | null>(null);
    const [imgLoaded, setImgLoaded] = useState(false);
+
+   useEffect(() => {
+      if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+         const id = requestAnimationFrame(() => setImgLoaded(true));
+         return () => cancelAnimationFrame(id);
+      }
+   }, [project.image]);
 
    return (
       <Card
@@ -51,9 +59,10 @@ export function ProjectCard({ project, onClick }: ProjectCardProps) {
             )}
 
             <img
+               ref={imgRef}
                src={project.image}
                alt={`Screenshot of ${project.title}`}
-               loading="lazy"
+               loading="eager"
                decoding="async"
                onLoad={() => setImgLoaded(true)}
                onError={() => setImgLoaded(true)}

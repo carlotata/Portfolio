@@ -46,6 +46,8 @@ export function Welcome() {
                      src="/additionals/aboutmenormal.png"
                      alt="Carl Aviso profile photo"
                      fill
+                     priority
+                     sizes="(max-width: 768px) 100vw, 384px"
                      className={`object-contain object-bottom dark:hidden transition-opacity duration-200 ${
                         loaded ? "opacity-100" : "opacity-0"
                      }`}
@@ -56,6 +58,8 @@ export function Welcome() {
                      src="/additionals/aboutmeabnormal.png"
                      alt="Carl Aviso profile photo"
                      fill
+                     priority
+                     sizes="(max-width: 768px) 100vw, 384px"
                      className={`object-contain object-bottom hidden dark:block transition-opacity duration-200 ${
                         loaded ? "opacity-100" : "opacity-0"
                      }`}
