@@ -88,7 +88,13 @@ export function HumanCaptcha({
    }, []);
 
    useEffect(() => {
-      if (!scriptReady || !containerRef.current || !window.turnstile || !SITE_KEY) {
+      if (
+         !scriptReady ||
+         !resolvedTheme ||
+         !containerRef.current ||
+         !window.turnstile ||
+         !SITE_KEY
+      ) {
          return;
       }
 
@@ -101,13 +107,10 @@ export function HumanCaptcha({
          widgetIdRef.current = null;
       }
 
-      const isNarrowMobile =
-         typeof window !== "undefined" && window.innerWidth < 380;
-
       const widgetId = window.turnstile.render(containerRef.current, {
          sitekey: SITE_KEY,
          theme: resolvedTheme === "dark" ? "dark" : "light",
-         size: isNarrowMobile ? "compact" : "flexible",
+         size: "flexible",
          callback: (newToken: string) => {
             setToken(newToken);
             setWidgetLoaded(true);
@@ -119,11 +122,12 @@ export function HumanCaptcha({
          },
          "error-callback": () => {
             setToken("");
+            setWidgetLoaded(true);
             onVerifiedRef.current?.(false);
          },
       });
       widgetIdRef.current = widgetId;
-      const loadedTimer = window.setTimeout(() => setWidgetLoaded(true), 450);
+      const loadedTimer = window.setTimeout(() => setWidgetLoaded(true), 600);
 
       return () => {
          window.clearTimeout(loadedTimer);
@@ -170,11 +174,11 @@ export function HumanCaptcha({
             className="hidden"
          />
          <input type="hidden" name="cf-turnstile-response" value={token} />
-         <div className="relative w-full min-h-[68px] overflow-visible">
+         <div className="relative w-full min-h-[65px] overflow-x-auto">
             {!widgetLoaded && (
                <div
                   aria-hidden="true"
-                  className="absolute inset-0 flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-4">
+                  className="absolute inset-0 z-10 flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-4">
                   <div className="flex items-center gap-2.5">
                      <span className="h-4 w-4 rounded-full border-2 border-muted-foreground/30 border-t-foreground animate-spin" />
                      <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
@@ -183,7 +187,7 @@ export function HumanCaptcha({
                   </div>
                </div>
             )}
-            <div ref={containerRef} className="w-full" />
+            <div ref={containerRef} className="w-full min-h-[65px]" />
          </div>
       </div>
    );

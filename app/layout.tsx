@@ -26,6 +26,13 @@ export default function RootLayout({
 }>) {
    return (
       <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+         <head>
+            <link
+               rel="preconnect"
+               href="https://challenges.cloudflare.com"
+               crossOrigin="anonymous"
+            />
+         </head>
          <body
             className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-background text-foreground`}>
             <ThemeProvider

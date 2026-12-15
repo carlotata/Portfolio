@@ -148,8 +148,8 @@ export function ContactSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.25 }}
-            className="grid grid-cols-1 md:grid-cols-12 border border-border rounded-xl overflow-hidden bg-card">
-            <div className="md:col-span-5 bg-secondary/40 p-8 sm:p-10 flex flex-col justify-between gap-8 border-b md:border-b-0 md:border-r border-border">
+            className="grid grid-cols-1 md:grid-cols-12 -mx-6 sm:mx-0 border-y sm:border border-border rounded-none sm:rounded-xl overflow-hidden bg-card">
+            <div className="md:col-span-5 bg-secondary/40 p-5 sm:p-8 md:p-10 flex flex-col justify-between gap-6 sm:gap-8 border-b md:border-b-0 md:border-r border-border">
                <div>
                   <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground mb-6">
                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
@@ -217,7 +217,7 @@ export function ContactSection() {
                </div>
             </div>
 
-            <div className="md:col-span-7 p-8 sm:p-10 relative">
+            <div className="md:col-span-7 p-5 sm:p-8 md:p-10 relative">
                <AnimatePresence>
                   {isSuccess && (
                      <motion.div

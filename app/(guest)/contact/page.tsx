@@ -179,7 +179,7 @@ export default function ContactPage() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25, delay: 0.04 }}
-                  className="lg:col-span-7 border border-border rounded-xl bg-card p-6 sm:p-8 relative overflow-hidden">
+                  className="lg:col-span-7 -mx-6 sm:mx-0 border-y sm:border border-border rounded-none sm:rounded-xl bg-card p-5 sm:p-8 relative overflow-hidden">
                   <div className="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
                      <div>
                         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
