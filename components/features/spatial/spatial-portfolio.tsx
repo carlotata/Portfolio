@@ -16,7 +16,6 @@ import {
    Grid2048Icon,
    KeyboardIcon,
    SnakeIcon,
-   SpeedIcon,
    TetrisIcon,
    type ArcadeGameId,
 } from "./arcade-modal";
@@ -132,6 +131,25 @@ function EyeSvg() {
          style={{ flexShrink: 0, color: "var(--ink-3)" }}>
          <path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8Z" />
          <circle cx="8" cy="8" r="1.75" />
+      </svg>
+   );
+}
+
+function ClockSvg() {
+   return (
+      <svg
+         width="14"
+         height="14"
+         viewBox="0 0 16 16"
+         fill="none"
+         stroke="currentColor"
+         strokeWidth="1.5"
+         strokeLinecap="round"
+         strokeLinejoin="round"
+         aria-hidden="true"
+         style={{ flexShrink: 0, color: "var(--ink-3)" }}>
+         <circle cx="8" cy="8" r="6" />
+         <path d="M8 4.75V8l2.25 1.5" />
       </svg>
    );
 }
@@ -663,16 +681,6 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                      <KeyboardIcon />
                      <span>Type</span>
                   </button>
-                  <button
-                     type="button"
-                     className="btn"
-                     onClick={() => {
-                        toggleMenu(false);
-                        setActiveGame("speed");
-                     }}>
-                     <SpeedIcon />
-                     <span>Speed</span>
-                  </button>
                </div>
                <button
                   type="button"
@@ -827,24 +835,6 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                         </span>
                         <span className="kbd">PLAY</span>
                      </button>
-                     <button
-                        type="button"
-                        className="sb-cmd"
-                        onClick={() => {
-                           playUiTick();
-                           setActiveGame("speed");
-                        }}>
-                        <span
-                           style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 8,
-                           }}>
-                           <SpeedIcon />
-                           <span>Speed Test</span>
-                        </span>
-                        <span className="kbd">RUN</span>
-                     </button>
                   </div>
                </div>
 
@@ -858,7 +848,7 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                      </span>
                   </div>
                   <div className="status-line">
-                     <span className="status-dot" aria-hidden="true" />
+                     <ClockSvg />
                      <span>{clock}</span>
                   </div>
                   <button

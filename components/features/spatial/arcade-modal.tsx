@@ -3,13 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { playArcadeSound, playKeyClick } from "@/lib/sound";
 
-export type ArcadeGameId =
-   | "dino"
-   | "snake"
-   | "2048"
-   | "tetris"
-   | "typing"
-   | "speed";
+export type ArcadeGameId = "dino" | "snake" | "2048" | "tetris" | "typing";
 
 interface ArcadeModalProps {
    game: ArcadeGameId | null;
@@ -107,25 +101,6 @@ export function KeyboardIcon() {
          style={{ flexShrink: 0 }}>
          <rect x="1.5" y="3.5" width="13" height="9" rx="1" />
          <path d="M4 6.5h1M7 6.5h2M11 6.5h1M4 9.5h8" strokeLinecap="square" />
-      </svg>
-   );
-}
-
-export function SpeedIcon() {
-   return (
-      <svg
-         width="16"
-         height="16"
-         viewBox="0 0 16 16"
-         fill="none"
-         stroke="currentColor"
-         strokeWidth="1.4"
-         strokeLinecap="round"
-         aria-hidden="true"
-         style={{ flexShrink: 0 }}>
-         <path d="M2.5 11.5a6 6 0 1 1 11 0" />
-         <path d="M8 10L11.2 6.5" stroke="var(--accent)" />
-         <circle cx="8" cy="10.5" r="1" fill="currentColor" />
       </svg>
    );
 }
@@ -1286,143 +1261,6 @@ function TypingGame({ active }: { active: boolean }) {
 }
 
 /* =========================================================================
-   INTERNET SPEED TEST (Real Ping, Jitter & Download Mbps)
-   ========================================================================= */
-function SpeedTestGame() {
-   const [running, setRunning] = useState(false);
-   const [ping, setPing] = useState<number | null>(null);
-   const [jitter, setJitter] = useState<number | null>(null);
-   const [mbps, setMbps] = useState<number | null>(null);
-   const [phase, setPhase] = useState("READY");
-
-   const runTest = async () => {
-      if (running) return;
-      setRunning(true);
-      setPing(null);
-      setJitter(null);
-      setMbps(null);
-
-      try {
-         setPhase("PINGING...");
-         const pings: number[] = [];
-         for (let i = 0; i < 4; i++) {
-            const t0 = performance.now();
-            await fetch(`/api/speedtest?mode=ping&r=${i}-${Math.random()}`, {
-               cache: "no-store",
-            });
-            pings.push(performance.now() - t0);
-         }
-         const avgPing = Math.round(
-            pings.reduce((a, b) => a + b, 0) / pings.length,
-         );
-         const maxDiff = Math.round(Math.max(...pings) - Math.min(...pings));
-         setPing(avgPing);
-         setJitter(maxDiff);
-
-         setPhase("DOWNLOADING...");
-         const tStart = performance.now();
-         const res = await fetch(`/api/speedtest?r=${Math.random()}`, {
-            cache: "no-store",
-         });
-         const buf = await res.arrayBuffer();
-         const sec = Math.max((performance.now() - tStart) / 1000, 0.001);
-         const speedMbps = Number(
-            ((buf.byteLength * 8) / sec / 1_000_000).toFixed(1),
-         );
-         setMbps(speedMbps);
-         setPhase("COMPLETE");
-         playArcadeSound("score");
-      } catch {
-         setPhase("OFFLINE / ERROR");
-      } finally {
-         setRunning(false);
-      }
-   };
-
-   return (
-      <div>
-         <div
-            style={{
-               display: "grid",
-               gridTemplateColumns: "repeat(3, 1fr)",
-               gap: 10,
-               marginBottom: 16,
-            }}>
-            <div
-               style={{
-                  padding: "18px 14px",
-                  border: "1px solid var(--border)",
-                  borderRadius: "var(--radius)",
-                  background: "var(--bg)",
-               }}>
-               <div className="micro">Download</div>
-               <div
-                  className="mono"
-                  style={{ fontSize: 26, fontWeight: 600, marginTop: 6 }}>
-                  {mbps !== null ? mbps : "--"}
-               </div>
-               <div className="micro" style={{ marginTop: 2 }}>
-                  Mbps
-               </div>
-            </div>
-            <div
-               style={{
-                  padding: "18px 14px",
-                  border: "1px solid var(--border)",
-                  borderRadius: "var(--radius)",
-                  background: "var(--bg)",
-               }}>
-               <div className="micro">Ping</div>
-               <div
-                  className="mono"
-                  style={{ fontSize: 26, fontWeight: 600, marginTop: 6 }}>
-                  {ping !== null ? ping : "--"}
-               </div>
-               <div className="micro" style={{ marginTop: 2 }}>
-                  ms
-               </div>
-            </div>
-            <div
-               style={{
-                  padding: "18px 14px",
-                  border: "1px solid var(--border)",
-                  borderRadius: "var(--radius)",
-                  background: "var(--bg)",
-               }}>
-               <div className="micro">Jitter</div>
-               <div
-                  className="mono"
-                  style={{ fontSize: 26, fontWeight: 600, marginTop: 6 }}>
-                  {jitter !== null ? jitter : "--"}
-               </div>
-               <div className="micro" style={{ marginTop: 2 }}>
-                  ms
-               </div>
-            </div>
-         </div>
-
-         <div
-            style={{
-               display: "flex",
-               justifyContent: "space-between",
-               alignItems: "center",
-               minHeight: 36,
-               gap: 8,
-            }}>
-            <span className="micro">Status · {phase}</span>
-            <button
-               type="button"
-               className="btn primary"
-               disabled={running}
-               onClick={runTest}>
-               {running ? "Testing..." : "Run Speed Test"}
-            </button>
-         </div>
-      </div>
-   );
-}
-
-/* =========================================================================
    DEDICATED SINGLE-GAME MODAL SHELL (Wide, Zero Layout Shift)
    ========================================================================= */
 const GAME_TITLES: Record<ArcadeGameId, string> = {
@@ -1431,7 +1269,6 @@ const GAME_TITLES: Record<ArcadeGameId, string> = {
    "2048": "2048 · Offline",
    tetris: "Tetris · Offline",
    typing: "Type Test · Mechanical SFX",
-   speed: "Speed Test · Ping & Mbps",
 };
 
 export function ArcadeModal({ game, onClose }: ArcadeModalProps) {
@@ -1464,7 +1301,6 @@ export function ArcadeModal({ game, onClose }: ArcadeModalProps) {
                {game === "2048" && <Game2048 active={open} />}
                {game === "tetris" && <TetrisGame active={open} />}
                {game === "typing" && <TypingGame active={open} />}
-               {game === "speed" && <SpeedTestGame />}
             </div>
          </div>
       </div>
