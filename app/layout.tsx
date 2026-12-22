@@ -17,9 +17,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-   title: "John Carl Aviso — Frontend & UI/UX",
-   description:
-      "I design and code web apps end to end — zero handoff drama, just me arguing with myself over 2px.",
+   title: "John Carl Aviso — Fullstack Vibecoder & UI/UX",
+   description: "Yes, I vibecode. Yes, it actually works in production.",
 };
 
 export default function RootLayout({

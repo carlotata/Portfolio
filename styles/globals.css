@@ -452,8 +452,9 @@ html.dark .theme-swap .cs-done { opacity: 1; transform: translateY(0); filter: b
 .spatial-stop[data-gx="0"][data-gy="2"] { left: 0%; top: 200%; }
 
 .stop-inner {
-   max-width: 780px;
+   max-width: 940px;
    width: 100%;
+   margin: 0 auto;
 }
 
 /* 2D Spatial HUD */
@@ -876,7 +877,7 @@ html.dark .theme-swap .cs-done { opacity: 1; transform: translateY(0); filter: b
    filter: blur(0);
    transition: opacity 220ms var(--ease), transform 240ms var(--ease), filter 220ms var(--ease), visibility 0s;
 }
-.case-inner { max-width: 780px; width: 100%; }
+.case-inner { max-width: 940px; width: 100%; margin: 0 auto; }
 .case-bar {
    display: flex;
    align-items: center;
@@ -1181,7 +1182,14 @@ html.menu-locked { overflow: hidden; }
       line-height: 1;
       font-size: 10px;
    }
-   .mobile-actions .theme-switch-btn { min-width: 84px !important; width: 84px; gap: 6px; }
+   .mobile-actions .theme-switch-btn {
+      min-width: 0 !important;
+      width: auto;
+      padding: 0 6px;
+      justify-content: center;
+      gap: 0;
+   }
+   .mobile-actions .theme-switch-btn .theme-swap { display: none; }
    .mobile-actions .menu-plus-btn { width: 84px; }
    .spatial-viewport { width: 100%; max-width: 100%; height: auto; overflow: visible; }
    .spatial-world { transform: none !important; transition: none; width: 100%; height: auto; }

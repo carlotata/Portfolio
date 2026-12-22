@@ -10,8 +10,23 @@ import {
    STACK,
 } from "@/constants/project";
 import { AmbientDotCanvas } from "./ambient-dot-canvas";
-import { AskModal } from "./ask-modal";
+import {
+   ArcadeModal,
+   DinoIcon,
+   Grid2048Icon,
+   KeyboardIcon,
+   SnakeIcon,
+   SpeedIcon,
+   TetrisIcon,
+   type ArcadeGameId,
+} from "./arcade-modal";
 import { CaseStudyOverlay } from "./case-study-overlay";
+import {
+   playCameraSwoosh,
+   playMenuCurtain,
+   playSwitchClick,
+   playUiTick,
+} from "@/lib/sound";
 
 interface SpatialStopDef {
    idx: number;
@@ -102,6 +117,25 @@ function ArrowSvg() {
    );
 }
 
+function EyeSvg() {
+   return (
+      <svg
+         width="14"
+         height="14"
+         viewBox="0 0 16 16"
+         fill="none"
+         stroke="currentColor"
+         strokeWidth="1.5"
+         strokeLinecap="round"
+         strokeLinejoin="round"
+         aria-hidden="true"
+         style={{ flexShrink: 0, color: "var(--ink-3)" }}>
+         <path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8Z" />
+         <circle cx="8" cy="8" r="1.75" />
+      </svg>
+   );
+}
+
 export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
    const { resolvedTheme, setTheme } = useTheme();
    const [stop, setStop] = useState(initialStop);
@@ -111,7 +145,8 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
    );
    const [caseSlug, setCaseSlug] = useState<string | null>(null);
    const [activeTool, setActiveTool] = useState<string | null>(null);
-   const [askOpen, setAskOpen] = useState(false);
+   const [activeGame, setActiveGame] = useState<ArcadeGameId | null>(null);
+   const [viewerCount, setViewerCount] = useState(1);
    const [lightbox, setLightbox] = useState<{
       src: string;
       title: string;
@@ -124,12 +159,12 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
    const [headerHidden, setHeaderHidden] = useState(false);
    const [menuTop, setMenuTop] = useState(55);
    const [indicatorStyle, setIndicatorStyle] = useState({ y: 0, h: 32 });
-   const [ghProfile, setGhProfile] = useState<GitHubProfile>({
-      avatar: "https://github.com/carlotata.png?size=160",
+   const ghProfile: GitHubProfile = {
+      avatar: "/portfolio/github_avatar.png",
       name: "John Carl Aviso",
       login: "carlotata",
       publicRepos: 16,
-   });
+   };
 
    const stopRefs = useRef<(HTMLElement | null)[]>([]);
    const navLinkRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -157,6 +192,7 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
 
    const copyEmail = useCallback(
       (key: string) => {
+         playUiTick();
          const done = () => {
             setCopiedKey(key);
             if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
@@ -210,7 +246,10 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
 
    const goToStop = useCallback((idx: number) => {
       const next = ((idx % STOPS.length) + STOPS.length) % STOPS.length;
-      setStop(next);
+      setStop((prev) => {
+         if (prev !== next) playCameraSwoosh();
+         return next;
+      });
       setCaseSlug(null);
 
       if (isDesktop()) {
@@ -227,6 +266,9 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
       (force?: boolean) => {
          setMenuOpen((prev) => {
             const next = typeof force === "boolean" ? force : !prev;
+            if (next !== prev) {
+               playMenuCurtain(next);
+            }
             if (next) {
                setHeaderHidden(false);
                if (mobileHeaderRef.current) {
@@ -250,7 +292,7 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
    // Smart wheel handoff on desktop
    useEffect(() => {
       const onWheel = (e: WheelEvent) => {
-         if (!isDesktop() || caseSlug || askOpen || lightbox) return;
+         if (!isDesktop() || caseSlug || activeGame || lightbox) return;
          const delta =
             Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
          if (Math.abs(delta) < 6) return;
@@ -282,7 +324,7 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
 
       window.addEventListener("wheel", onWheel, { passive: false });
       return () => window.removeEventListener("wheel", onWheel);
-   }, [stop, caseSlug, askOpen, lightbox, goToStop]);
+   }, [stop, caseSlug, activeGame, lightbox, goToStop]);
 
    // Mobile headroom scroll + active section sync
    useEffect(() => {
@@ -309,22 +351,17 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
       return () => window.removeEventListener("scroll", onScroll);
    }, [menuOpen]);
 
-   // Keyboard shortcuts (Alt+K, Escape, ArrowLeft/Right, PageUp/PageDown)
+   // Keyboard shortcuts (Escape, ArrowLeft/Right, PageUp/PageDown)
    useEffect(() => {
       const onKeyDown = (e: KeyboardEvent) => {
-         if (e.altKey && e.key.toLowerCase() === "k") {
-            e.preventDefault();
-            setAskOpen(true);
-            return;
-         }
          if (e.key === "Escape") {
-            setAskOpen(false);
+            setActiveGame(null);
             setLightbox(null);
             setCaseSlug(null);
             toggleMenu(false);
             return;
          }
-         if (!isDesktop() || caseSlug || askOpen || lightbox) return;
+         if (!isDesktop() || caseSlug || activeGame || lightbox) return;
          if (e.key === "ArrowRight" || e.key === "PageDown") {
             e.preventDefault();
             goToStop(stop + 1);
@@ -336,7 +373,52 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
 
       document.addEventListener("keydown", onKeyDown);
       return () => document.removeEventListener("keydown", onKeyDown);
-   }, [stop, caseSlug, askOpen, lightbox, goToStop, toggleMenu]);
+   }, [stop, caseSlug, activeGame, lightbox, goToStop, toggleMenu]);
+
+   // Real-time viewers heartbeat
+   useEffect(() => {
+      const sessionId =
+         typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `v-${Math.random().toString(36).slice(2, 10)}`;
+
+      let active = true;
+      const ping = () => {
+         fetch("/api/viewers", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: sessionId }),
+         })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d: { count?: number } | null) => {
+               if (active && d && typeof d.count === "number") {
+                  setViewerCount(d.count);
+               }
+            })
+            .catch(() => {});
+      };
+
+      ping();
+      const id = window.setInterval(ping, 15_000);
+      const onUnload = () => {
+         if (navigator.sendBeacon) {
+            navigator.sendBeacon(
+               "/api/viewers",
+               new Blob([JSON.stringify({ id: sessionId, leave: true })], {
+                  type: "application/json",
+               }),
+            );
+         }
+      };
+      window.addEventListener("beforeunload", onUnload);
+
+      return () => {
+         active = false;
+         window.clearInterval(id);
+         window.removeEventListener("beforeunload", onUnload);
+         onUnload();
+      };
+   }, []);
 
    // Live Cebu clock (Asia/Manila)
    useEffect(() => {
@@ -354,38 +436,10 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
       return () => window.clearInterval(id);
    }, []);
 
-   // Real-time GitHub profile sync
-   useEffect(() => {
-      let active = true;
-      fetch("https://api.github.com/users/carlotata", {
-         headers: { Accept: "application/vnd.github+json" },
-      })
-         .then((res) => (res.ok ? res.json() : null))
-         .then((d) => {
-            if (!active || !d) return;
-            setGhProfile((prev) => ({
-               avatar: d.avatar_url
-                  ? `${d.avatar_url}${d.avatar_url.includes("?") ? "&" : "?"}s=160`
-                  : prev.avatar,
-               name: d.name || prev.name,
-               login: d.login || prev.login,
-               publicRepos:
-                  typeof d.public_repos === "number"
-                     ? d.public_repos
-                     : prev.publicRepos,
-            }));
-         })
-         .catch(() => {
-            // Keep default profile
-         });
-      return () => {
-         active = false;
-      };
-   }, []);
-
    // Directional shutter theme wipe (left-to-right desktop, top-down mobile)
    const toggleTheme = useCallback(() => {
       const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
+      playSwitchClick(nextTheme === "dark");
       const reducedMotion = window.matchMedia(
          "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -504,10 +558,6 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                      <span className="mech-rail" aria-hidden="true">
                         <span className="mech-nub" />
                      </span>
-                     <span className="copy-swap theme-swap">
-                        <span className="cs-idle">Paper</span>
-                        <span className="cs-done">Carbon</span>
-                     </span>
                   </button>
                   <button
                      type="button"
@@ -561,16 +611,69 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                   </a>
                ))}
             </nav>
-            <div className="popup-foot">
-               <button
-                  type="button"
-                  className="btn"
-                  onClick={() => {
-                     toggleMenu(false);
-                     setAskOpen(true);
-                  }}>
-                  Ask anything
-               </button>
+            <div className="popup-foot" style={{ flexWrap: "wrap" }}>
+               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <button
+                     type="button"
+                     className="btn"
+                     onClick={() => {
+                        toggleMenu(false);
+                        setActiveGame("dino");
+                     }}>
+                     <DinoIcon />
+                     <span>Dino</span>
+                  </button>
+                  <button
+                     type="button"
+                     className="btn"
+                     onClick={() => {
+                        toggleMenu(false);
+                        setActiveGame("snake");
+                     }}>
+                     <SnakeIcon />
+                     <span>Snake</span>
+                  </button>
+                  <button
+                     type="button"
+                     className="btn"
+                     onClick={() => {
+                        toggleMenu(false);
+                        setActiveGame("2048");
+                     }}>
+                     <Grid2048Icon />
+                     <span>2048</span>
+                  </button>
+                  <button
+                     type="button"
+                     className="btn"
+                     onClick={() => {
+                        toggleMenu(false);
+                        setActiveGame("tetris");
+                     }}>
+                     <TetrisIcon />
+                     <span>Tetris</span>
+                  </button>
+                  <button
+                     type="button"
+                     className="btn"
+                     onClick={() => {
+                        toggleMenu(false);
+                        setActiveGame("typing");
+                     }}>
+                     <KeyboardIcon />
+                     <span>Type</span>
+                  </button>
+                  <button
+                     type="button"
+                     className="btn"
+                     onClick={() => {
+                        toggleMenu(false);
+                        setActiveGame("speed");
+                     }}>
+                     <SpeedIcon />
+                     <span>Speed</span>
+                  </button>
+               </div>
                <button
                   type="button"
                   className={`btn primary${copiedKey === "popup" ? " is-copied" : ""}`}
@@ -611,6 +714,9 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                      </div>
                   </a>
 
+                  <div className="micro" style={{ marginBottom: 8 }}>
+                     Navigation
+                  </div>
                   <nav className="sb-nav" aria-label="Spatial pages">
                      <div
                         className="sb-indicator"
@@ -637,17 +743,120 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                   </nav>
 
                   <div className="sb-mid-actions">
+                     <div className="micro" style={{ marginBottom: 2 }}>
+                        Offline Arcade
+                     </div>
                      <button
                         type="button"
                         className="sb-cmd"
-                        onClick={() => setAskOpen(true)}>
-                        <span>Ask anything</span>
-                        <span className="kbd">Alt+K</span>
+                        onClick={() => setActiveGame("dino")}>
+                        <span
+                           style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 8,
+                           }}>
+                           <DinoIcon />
+                           <span>Dino Run</span>
+                        </span>
+                        <span className="kbd">PLAY</span>
+                     </button>
+                     <button
+                        type="button"
+                        className="sb-cmd"
+                        onClick={() => setActiveGame("snake")}>
+                        <span
+                           style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 8,
+                           }}>
+                           <SnakeIcon />
+                           <span>Snake</span>
+                        </span>
+                        <span className="kbd">PLAY</span>
+                     </button>
+                     <button
+                        type="button"
+                        className="sb-cmd"
+                        onClick={() => setActiveGame("2048")}>
+                        <span
+                           style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 8,
+                           }}>
+                           <Grid2048Icon />
+                           <span>2048</span>
+                        </span>
+                        <span className="kbd">PLAY</span>
+                     </button>
+                     <button
+                        type="button"
+                        className="sb-cmd"
+                        onClick={() => {
+                           playUiTick();
+                           setActiveGame("tetris");
+                        }}>
+                        <span
+                           style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 8,
+                           }}>
+                           <TetrisIcon />
+                           <span>Tetris</span>
+                        </span>
+                        <span className="kbd">PLAY</span>
+                     </button>
+                     <button
+                        type="button"
+                        className="sb-cmd"
+                        onClick={() => {
+                           playUiTick();
+                           setActiveGame("typing");
+                        }}>
+                        <span
+                           style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 8,
+                           }}>
+                           <KeyboardIcon />
+                           <span>Type Test</span>
+                        </span>
+                        <span className="kbd">PLAY</span>
+                     </button>
+                     <button
+                        type="button"
+                        className="sb-cmd"
+                        onClick={() => {
+                           playUiTick();
+                           setActiveGame("speed");
+                        }}>
+                        <span
+                           style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 8,
+                           }}>
+                           <SpeedIcon />
+                           <span>Speed Test</span>
+                        </span>
+                        <span className="kbd">RUN</span>
                      </button>
                   </div>
                </div>
 
                <div className="sb-foot">
+                  <div className="micro">Status</div>
+                  <div className="status-line" aria-live="polite">
+                     <EyeSvg />
+                     <span>
+                        {viewerCount} {viewerCount === 1 ? "viewer" : "viewers"}{" "}
+                        watching
+                     </span>
+                  </div>
                   <div className="status-line">
                      <span className="status-dot" aria-hidden="true" />
                      <span>{clock}</span>
@@ -712,13 +921,12 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                         <div className="hero-grid">
                            <div>
                               <div className="hero-kicker">
-                                 Frontend &amp; UI/UX · Cebu, PH
+                                 Fullstack Vibecoder &amp; UI/UX · Cebu, PH
                               </div>
                               <h1>john carl aviso</h1>
                               <p className="hero-lead">
-                                 I design and code web apps end to end — zero
-                                 handoff drama, just me arguing with myself over
-                                 2px.
+                                 Yes, I vibecode. Yes, it actually works in
+                                 production.
                               </p>
                               <div className="hero-links">
                                  <a
@@ -742,12 +950,6 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                                     className="u-link">
                                     facebook ↗
                                  </a>
-                                 <button
-                                    type="button"
-                                    className="u-link"
-                                    onClick={() => setAskOpen(true)}>
-                                    ask anything ↵
-                                 </button>
                               </div>
                               <div className="hero-meta-line">
                                  <span>
@@ -1346,8 +1548,11 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
             onOpenLightbox={(src, title) => setLightbox({ src, title })}
          />
 
-         {/* Ask Anything Modal (Real /api/chat Gemini SSE) */}
-         <AskModal open={askOpen} onClose={() => setAskOpen(false)} />
+         {/* Dedicated Single-Game Offline Modal (Dino Run, Snake, 2048) */}
+         <ArcadeModal
+            game={activeGame}
+            onClose={() => setActiveGame(null)}
+         />
 
          {/* Lightbox Modal */}
          <div
