@@ -1,188 +1,94 @@
+export interface RepoMeta {
+   arch: string;
+   db: string;
+   type: string;
+}
+
 export interface Project {
    id: number;
+   slug: string;
+   num: string;
+   group: "live" | "github";
+   badge: "Live" | "Repo";
    title: string;
+   tagline: string;
    category: string;
    description: string;
+   problem: string;
+   solution: string;
    image: string;
    images?: string[];
    tech: string[];
    link: string;
    liveLink?: string;
+   domain?: string;
+   repoMeta?: RepoMeta;
 }
+
+export const PORTFOLIO_EMAIL = "avisojohn040@gmail.com";
+export const PORTFOLIO_PHONE = "+63 9762642154";
+export const PORTFOLIO_GITHUB = "https://github.com/carlotata";
+
+export const STACK: string[] = [
+   "TypeScript",
+   "JavaScript",
+   "React 19",
+   "Next.js",
+   "Vue 3",
+   "Tailwind CSS",
+   "Vite",
+   "Node.js",
+   "Express",
+   "PostgreSQL",
+   "Neon",
+   "Figma",
+   "MediaPipe",
+   "TensorFlow.js",
+   "Git & GitHub",
+];
 
 export const projects: Project[] = [
    {
       id: 1,
-      title: "Robo Sole",
-      category: "UI/UX Design",
+      slug: "tomo",
+      num: "01",
+      group: "live",
+      badge: "Live",
+      title: "Tomo — Cook From What You Have",
+      tagline:
+         "Kitchen-first meal discovery PWA that turns pantry ingredients into recipes.",
+      category: "Progressive Web App",
       description:
-         "A futuristic e-commerce and product showcase design mock-up crafted in Figma for a client request. Explores high-contrast editorial typography, modular product cards, and clean micro-interaction flows tailored for next-generation footwear.",
-      image: "/projectscreenshot/1.png",
-      images: ["/projectscreenshot/1.png"],
-      tech: ["Figma"],
-      link: "https://www.figma.com/design/U4W0ZE9jRWKjl9HSaZPv3T/DESIGN-SAMPLES?node-id=123-30&p=f&t=SKKKzRFQffgkoAaZ-0",
+         "Mobile-first Progressive Web App built for everyday home cooks: type what is in your fridge, get instant recipe matches, step-by-step cooking mode, and offline-ready pantry checklists.",
+      problem:
+         "Home cooks waste ingredients and time scrolling through ad-heavy recipe blogs that require specialty items they do not have.",
+      solution:
+         "Designed and shipped an installable Next.js + Tailwind PWA focused on instant ingredient-to-recipe matching, calm typography, and distraction-free cooking steps.",
+      image: "/portfolio/tomo_live.webp",
+      images: ["/portfolio/tomo_live.webp"],
+      tech: ["Next.js", "TypeScript", "Tailwind CSS", "PWA"],
+      domain: "tomokitchen.vercel.app",
+      liveLink: "https://tomokitchen.vercel.app/",
+      link: "https://github.com/carlotata/TOMO",
    },
    {
       id: 2,
-      title: "FitLife",
-      category: "UI/UX Design",
+      slug: "liveness",
+      num: "02",
+      group: "live",
+      badge: "Live",
+      title: "Liveness Cloud",
+      tagline:
+         "Browser-native facial liveness & anti-spoofing verification SDK.",
+      category: "Biometric SDK & Web Platform",
       description:
-         "A clean, human-centered fitness tracking UI/UX design system built in Figma. Focuses on effortless daily workout logging, progress visualization, and calm visual hierarchy so users can stay consistent without interface clutter.",
-      image: "/projectscreenshot/2.png",
-      images: ["/projectscreenshot/2.png"],
-      tech: ["Figma"],
-      link: "https://www.figma.com/design/U4W0ZE9jRWKjl9HSaZPv3T/DESIGN-SAMPLES?node-id=61-30&p=f&t=SKKKzRFQffgkoAaZ-0",
-   },
-   {
-      id: 3,
-      title: "Apex Vision",
-      category: "UI/UX Design",
-      description:
-         "A minimalistic sports eyewear landing page and product detail concept designed in Figma. Balances crisp geometric grids, subtle depth, and focused call-to-action flows to highlight technical lens specifications.",
-      image: "/projectscreenshot/3.png",
-      images: ["/projectscreenshot/3.png"],
-      tech: ["Figma"],
-      link: "https://www.figma.com/design/U4W0ZE9jRWKjl9HSaZPv3T/DESIGN-SAMPLES?node-id=178-30&p=f&t=SKKKzRFQffgkoAaZ-0",
-   },
-   {
-      id: 4,
-      title: "1st Year Projects",
-      category: "Web Application",
-      description:
-         "A curated archive of foundational web development projects built during my first year of BSIT. Covers semantic HTML5 structure, responsive CSS layouts, and interactive vanilla JavaScript DOM exercises.",
-      image: "/projectscreenshot/5.png",
-      images: ["/projectscreenshot/5.png"],
-      tech: ["HTML", "CSS", "JavaScript"],
-      link: "https://github.com/carlotata/1st-Year",
-   },
-   {
-      id: 5,
-      title: "2nd Year Projects",
-      category: "Web Application",
-      description:
-         "A collection of intermediate web applications and UI experiments from my second year of BSIT, progressing into component-driven layouts, asynchronous API consumption, and richer client-side interactivity.",
-      image: "/projectscreenshot/4.png",
-      images: ["/projectscreenshot/4.png"],
-      tech: ["HTML", "CSS", "JavaScript"],
-      link: "https://github.com/carlotata/2nd-Year",
-   },
-   {
-      id: 6,
-      title: "Duck Game TikTok Live",
-      category: "Interactive Game",
-      description:
-         "An interactive real-time duck racing game engineered for TikTok Live streams. Connects directly to live viewer events via TikTokLiveConnector so gifts, likes, and comments dynamically propel racers across the screen.",
-      image: "/projectscreenshot/6.png",
-      images: ["/projectscreenshot/6.png"],
-      tech: ["HTML", "CSS", "JS", "TikTokLiveConnector"],
-      link: "https://github.com/carlotata/DuckRaceGame-TikTokLive",
-      liveLink: "https://carlotata.github.io/DuckRaceGame-TikTokLive/",
-   },
-   {
-      id: 7,
-      title: "Girls vs Boys",
-      category: "Interactive Game",
-      description:
-         "A competitive real-time team tug-of-war game built for TikTok Live broadcasts. Viewers join sides and boost their team's momentum live through likes and gifts, complete with animated scoreboards and instant feedback.",
-      image: "/projectscreenshot/7.png",
-      images: ["/projectscreenshot/7.png"],
-      tech: ["HTML", "CSS", "JS", "TikTokLiveConnector"],
-      link: "https://github.com/carlotata/GirlsvsBoys-TikTokLive",
-      liveLink: "https://carlotata.github.io/GirlsvsBoys-TikTokLive/",
-   },
-   {
-      id: 8,
-      title: "BedrockLive Plugin",
-      category: "Plugin Development",
-      description:
-         "A custom Node.js integration plugin for BedrockLive that bridges TikTok Live viewer events with in-game triggers. Designed for low-latency event queuing, configurable command mapping, and reliable long-running stream sessions.",
-      image: "/projectscreenshot/9.png",
-      images: ["/projectscreenshot/9.png"],
-      tech: ["JS", "Node.js", "TikTokLiveConnector"],
-      link: "https://github.com/carlotata/Underwaterlive",
-   },
-   {
-      id: 9,
-      title: "Excrate",
-      category: "Web Application",
-      description:
-         "A real-time currency exchange Progressive Web App (PWA) built with live REST API integration, offline-ready service worker caching, and full home-screen installation support for fast mobile conversions.",
-      image: "/projectscreenshot/8.png",
-      images: ["/projectscreenshot/8.png"],
-      tech: ["HTML", "CSS", "JS", "API", "PWA"],
-      link: "https://github.com/carlotata/ExcRate",
-      liveLink: "https://carlotata.github.io/ExcRate/",
-   },
-   {
-      id: 10,
-      title: "Rizal — Chapter 4 Showcase",
-      category: "Web Application",
-      description:
-         "An editorial historical showcase of José Rizal's Scholastic Triumphs at Ateneo de Manila (1872–1877), featuring structured chapter navigation, archival narrative pacing, and responsive reading typography deployed on Vercel.",
-      image: "/projectscreenshot/rizal-1.png",
-      images: [
-         "/projectscreenshot/rizal-1.png",
-         "/projectscreenshot/rizal-2.png",
-      ],
-      tech: ["HTML", "CSS", "JavaScript", "Vercel"],
-      link: "https://github.com/carlotata/Rizal_Chapter_4",
-      liveLink: "https://rizal-chapter-4.vercel.app/",
-   },
-   {
-      id: 11,
-      title: "AIssistant",
-      category: "Web Application",
-      description:
-         "A full-stack AI Study Assistant web application featuring user authentication, conversational study guidance, and a clean distraction-free workspace built with React and TypeScript.",
-      image: "/projectscreenshot/aissistant-1.png",
-      images: ["/projectscreenshot/aissistant-1.png"],
-      tech: ["TypeScript", "React", "AI", "Vercel"],
-      link: "https://github.com/carlotata/AIssistant",
-      liveLink: "https://aissistant-gold.vercel.app/",
-   },
-   {
-      id: 12,
-      title: "Business Analytics Ethics",
-      category: "Web Application",
-      description:
-         "An interactive editorial web presentation exploring Ethical Issues in Business Analytics, data privacy frameworks, and algorithmic accountability with slide-style pacing and clear visual synthesis.",
-      image: "/projectscreenshot/ethics-1.png",
-      images: [
-         "/projectscreenshot/ethics-1.png",
-         "/projectscreenshot/ethics-2.png",
-      ],
-      tech: ["HTML", "CSS", "JavaScript", "Vercel"],
-      link: "https://github.com/carlotata/BA-PRESENTATION",
-      liveLink: "https://ethicsissue.vercel.app/",
-   },
-   {
-      id: 13,
-      title: "Attendance App",
-      category: "Web Application",
-      description:
-         "Full-stack biometric classroom attendance management system powered by active facial liveness detection (@liveness/sdk), featuring role-based Student, Professor, and Admin portals, live session check-ins, and Google OAuth 2.0.",
-      image: "/projectscreenshot/attendance-app.png",
-      images: ["/projectscreenshot/attendance-app.png"],
-      tech: [
-         "React",
-         "Vite",
-         "Tailwind CSS",
-         "Express",
-         "PostgreSQL",
-         "MediaPipe",
-         "TensorFlow.js",
-      ],
-      link: "https://github.com/LourdenB15/attendance-app",
-      liveLink: "https://attendance-app.online",
-   },
-   {
-      id: 14,
-      title: "Liveness Detection",
-      category: "Web Application",
-      description:
-         "Browser-based active facial liveness detection SDK (@liveness/sdk) and SaaS verification platform using MediaPipe Face Mesh and TensorFlow.js (ResNet-34) with randomized blink and head-turn challenges, pgvector matching, and API key management.",
-      image: "/projectscreenshot/liveness.png",
-      images: ["/projectscreenshot/liveness.png"],
+         "Client-side computer vision platform that detects real human presence directly in the browser using MediaPipe and TensorFlow.js, paired with a clean developer landing page and verification API.",
+      problem:
+         "Traditional identity verification sends raw video streams to heavy backend servers, adding latency, privacy risk, and cloud cost.",
+      solution:
+         "Engineered an on-device MediaPipe + TensorFlow.js liveness pipeline with a PostgreSQL + pgvector verification layer and minimal developer SDK.",
+      image: "/portfolio/liveness_live.webp",
+      images: ["/portfolio/liveness_live.webp"],
       tech: [
          "JavaScript",
          "MediaPipe",
@@ -191,57 +97,171 @@ export const projects: Project[] = [
          "pgvector",
          "Vite",
       ],
+      domain: "liveness.cloud",
+      liveLink: "https://www.liveness.cloud/",
       link: "https://github.com/carlotata/liveness",
-      liveLink: "https://liveness.cloud",
    },
    {
-      id: 15,
-      title: "Christening Invitation",
-      category: "Web Application",
+      id: 3,
+      slug: "aissistant",
+      num: "03",
+      group: "live",
+      badge: "Live",
+      title: "AIssistant",
+      tagline:
+         "Study from your own PDFs and slides with grounded answers and quizzes.",
+      category: "AI Study Workspace",
       description:
-         "Zero-build digital christening invitation and guest management system with token-verified personal RSVP links, 2-try response enforcement, Neon Postgres guestbook wishes, Gmail SMTP notifications, and a PIN-protected Host Dashboard with QR card export.",
-      image: "/projectscreenshot/christening-inv.jpg",
-      images: ["/projectscreenshot/christening-inv.jpg"],
+         "Reading-first AI study workspace where students upload class materials, ask questions grounded in their files, and track mastery topic by topic.",
+      problem:
+         "Generic chatbots hallucinate outside class notes, leaving students unsure whether they actually mastered exam topics.",
+      solution:
+         "Shipped a Next.js App Router frontend with TanStack Query, Zod, and a calm editorial UI that converts uploaded PDFs/PPTX into grounded Q&A and mastery quizzes.",
+      image: "/portfolio/aissistant_live.webp",
+      images: ["/portfolio/aissistant_live.webp"],
       tech: [
-         "HTML",
-         "CSS",
-         "JavaScript",
-         "Neon Postgres",
-         "Nodemailer",
-         "Vercel",
+         "Next.js",
+         "Tailwind CSS",
+         "TanStack Query",
+         "React Hook Form",
+         "Zod",
       ],
-      link: "https://github.com/carlotata/christening-inv",
-      liveLink: "https://christening-inv.vercel.app",
+      domain: "aissistant-gold.vercel.app",
+      liveLink: "https://aissistant-gold.vercel.app/",
+      link: "https://github.com/carlotata/AIssistant",
    },
    {
-      id: 16,
-      title: "Track N' Find",
-      category: "Web Application",
+      id: 4,
+      slug: "attendance",
+      num: "04",
+      group: "live",
+      badge: "Live",
+      title: "Attendance Live",
+      tagline:
+         "Smart classroom attendance verified in seconds via liveness.cloud.",
+      category: "Full-Stack Web Platform",
       description:
-         "Full-stack lost-and-found management platform with real-time messaging via Socket.IO, structured item reporting and turnover workflows, role-based moderation, and Firebase storage integration.",
-      image: "/projectscreenshot/5.png",
-      images: ["/projectscreenshot/5.png"],
+         "Replaces slow roll calls with anti-spoofing facial check-ins, real-time turnout tracking, Google OAuth 2.0, and Student/Professor/Admin portals.",
+      problem:
+         "Manual classroom roll calls waste lecture time and allow proxy sign-ins.",
+      solution:
+         "Integrated @liveness/sdk into a role-based React + Express + PostgreSQL platform with live turnout monitoring and instant biometric verification.",
+      image: "/portfolio/attendance_live.webp",
+      images: ["/portfolio/attendance_live.webp"],
+      tech: [
+         "React",
+         "Vite",
+         "Tailwind CSS",
+         "Express",
+         "PostgreSQL",
+         "@liveness/sdk",
+      ],
+      domain: "attendance-app.online",
+      liveLink: "https://www.attendance-app.online/",
+      link: "https://github.com/LourdenB15/attendance-app",
+   },
+   {
+      id: 5,
+      slug: "worktrack",
+      num: "05",
+      group: "live",
+      badge: "Live",
+      title: "WorkTrack",
+      tagline:
+         "Internal attendance, Daily Time Records (DTR) & GitHub activity hub.",
+      category: "Operations Portal",
+      description:
+         "Organization-wide attendance oversight, DTR correction workflows, employee management, analytics, and optional Slack notifications.",
+      problem:
+         "Small remote teams scatter attendance logs, DTR corrections, and developer activity across disconnected spreadsheets.",
+      solution:
+         "Built a unified TypeScript + Next.js operations portal with role-scoped DTR tracking, GitHub activity visibility, and optional Slack alerts.",
+      image: "/portfolio/worktrack_live.webp",
+      images: ["/portfolio/worktrack_live.webp"],
+      tech: ["TypeScript", "Next.js", "Tailwind CSS", "GitHub API", "Slack"],
+      domain: "movietelle-worktrack.vercel.app",
+      liveLink: "https://movietelle-worktrack.vercel.app",
+      link: "https://github.com/carlotata/worktrack",
+   },
+   {
+      id: 6,
+      slug: "movietelle",
+      num: "06",
+      group: "github",
+      badge: "Repo",
+      title: "Movietelle",
+      tagline:
+         "Short-term rental booking, digital self check-in & staff ops platform.",
+      category: "Full-Stack Monorepo",
+      description:
+         "Full-stack monorepo combining a public Next.js booking frontend with an Express + TypeScript API backed by Neon Postgres, Auth, and object storage.",
+      problem:
+         "Short-term rental hosts juggle booking inquiries, manual guest check-in verification, and staff coordination across separate tools.",
+      solution:
+         "Architected a multi-workspace TypeScript platform unifying public bookings, digital guest self check-in flows, and staff operations on Neon.",
+      image: "/portfolio/hero_portrait.webp",
       tech: [
          "Next.js",
          "TypeScript",
-         "Tailwind CSS",
          "Express",
-         "Prisma",
-         "PostgreSQL",
-         "Socket.IO",
-         "Firebase",
+         "Neon Postgres",
+         "Object Storage",
       ],
-      link: "https://github.com/Michael3682/track-n-find",
+      link: "https://github.com/carlotata/movietelle-dev",
+      repoMeta: {
+         arch: "Next.js + Express",
+         db: "Neon Postgres",
+         type: "Full-Stack Monorepo",
+      },
    },
    {
-      id: 17,
-      title: "CPC Grading System",
-      category: "Web Application",
+      id: 7,
+      slug: "cinevault",
+      num: "07",
+      group: "github",
+      badge: "Repo",
+      title: "CineVault",
+      tagline:
+         "Movie discovery, personal watchlist & tracking web app in Vue 3.",
+      category: "Consumer Web App",
       description:
-         "Role-based academic grading and enrollment management system built with Laravel, supporting student, faculty, and subject management, grade encoding, submission workflows, and academic reporting.",
-      image: "/projectscreenshot/4.png",
-      images: ["/projectscreenshot/4.png"],
-      tech: ["Laravel", "PHP", "Tailwind CSS", "Vite"],
-      link: "https://github.com/johnpaulpatigas/grading-system",
+         "Responsive cinema discovery application powered by Vue 3.5, Vite 8, and TMDB API v3 for searching titles, inspecting cast/details, and managing watchlists.",
+      problem:
+         "Built to master Vue 3 Composition API and reactive state architecture outside the React ecosystem.",
+      solution:
+         "Shipped a fast Vue 3 + Vite + TMDB v3 frontend with real-time search, curated discovery shelves, and persistent personal watchlist tracking.",
+      image: "/portfolio/hero_portrait.webp",
+      tech: ["Vue 3", "Vite 8", "TMDB API v3", "JavaScript"],
+      link: "https://github.com/carlotata/cinevault",
+      repoMeta: {
+         arch: "Vue 3 SPA",
+         db: "TMDB API v3",
+         type: "Consumer Web App",
+      },
+   },
+   {
+      id: 8,
+      slug: "tiktok-for-live",
+      num: "08",
+      group: "github",
+      badge: "Repo",
+      title: "TikTok For Live",
+      tagline:
+         "Real-time TypeScript toolkit bridging TikTok Live events to web apps.",
+      category: "Interactive Toolkit",
+      description:
+         "Event-driven TypeScript architecture for streaming live viewer likes, comments, and gifts directly into interactive overlays and live-stream experiences.",
+      problem:
+         "Connecting high-frequency live-stream viewer events to browser overlays without dropping bursts or freezing the UI.",
+      solution:
+         "Built a typed real-time event bridge in TypeScript engineered for low-latency stream triggers and interactive audience overlays.",
+      image: "/portfolio/hero_portrait.webp",
+      tech: ["TypeScript", "Node.js", "Real-Time Events", "WebSockets"],
+      link: "https://github.com/carlotata/tiktok-for-live",
+      repoMeta: {
+         arch: "Event-Driven TS",
+         db: "Real-Time Stream",
+         type: "Interactive Toolkit",
+      },
    },
 ];
