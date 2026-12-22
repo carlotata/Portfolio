@@ -1,11 +1,5 @@
-import { ProjectLayout } from "@/components/features/projects/projectlayout";
-import { SectionAmbientBg } from "@/components/common/section-ambient-bg";
+import { SpatialPortfolio } from "@/components/features/spatial/spatial-portfolio";
 
-export default function ProjectPage() {
-   return (
-      <div className="relative isolate">
-         <SectionAmbientBg variant="hairline-grid" />
-         <ProjectLayout />
-      </div>
-   );
+export default function ProjectsPage() {
+   return <SpatialPortfolio initialStop={1} />;
 }
