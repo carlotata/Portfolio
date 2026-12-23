@@ -1156,11 +1156,26 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                                                       </span>
                                                    </div>
                                                    <div className="proj-shot-stage">
-                                                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                      <img
-                                                         src={p.image}
-                                                         alt={`${p.title} live landing page`}
-                                                      />
+                                                      <div className="laptop-mockup">
+                                                         <div className="laptop-lid">
+                                                            <div
+                                                               className="laptop-cam"
+                                                               aria-hidden="true"
+                                                            />
+                                                            <div className="laptop-screen">
+                                                               {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                               <img
+                                                                  src={p.image}
+                                                                  alt={`${p.title} live landing page`}
+                                                               />
+                                                            </div>
+                                                         </div>
+                                                         <div
+                                                            className="laptop-base"
+                                                            aria-hidden="true">
+                                                            <div className="laptop-lip" />
+                                                         </div>
+                                                      </div>
                                                       {p.images &&
                                                          p.images[1] && (
                                                             <div
@@ -1177,6 +1192,7 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                                                                      alt={`${p.title} mobile capture`}
                                                                   />
                                                                </div>
+                                                               <div className="phone-home-bar" />
                                                             </div>
                                                          )}
                                                    </div>

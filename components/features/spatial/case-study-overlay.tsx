@@ -97,11 +97,21 @@ export function CaseStudyOverlay({
                            </span>
                         </div>
                         <div className="proj-shot-stage">
-                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                           <img
-                              src={project.image}
-                              alt={`${project.title} desktop capture`}
-                           />
+                           <div className="laptop-mockup">
+                              <div className="laptop-lid">
+                                 <div className="laptop-cam" aria-hidden="true" />
+                                 <div className="laptop-screen">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                       src={project.image}
+                                       alt={`${project.title} desktop capture`}
+                                    />
+                                 </div>
+                              </div>
+                              <div className="laptop-base" aria-hidden="true">
+                                 <div className="laptop-lip" />
+                              </div>
+                           </div>
                            {mobileShot && (
                               <div className="phone-overlay" aria-hidden="true">
                                  <div className="phone-notch" />
@@ -112,6 +122,7 @@ export function CaseStudyOverlay({
                                        alt={`${project.title} mobile capture`}
                                     />
                                  </div>
+                                 <div className="phone-home-bar" />
                               </div>
                            )}
                         </div>

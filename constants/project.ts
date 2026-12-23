@@ -88,7 +88,7 @@ export const projects: Project[] = [
       solution:
          "Engineered an on-device MediaPipe + TensorFlow.js liveness pipeline with a PostgreSQL + pgvector verification layer and minimal developer SDK.",
       image: "/portfolio/liveness_1.png",
-      images: ["/portfolio/liveness_1.png"],
+      images: ["/portfolio/liveness_1.png", "/portfolio/liveness_2.png"],
       tech: [
          "JavaScript",
          "MediaPipe",
@@ -118,7 +118,7 @@ export const projects: Project[] = [
       solution:
          "Shipped a Next.js App Router frontend with TanStack Query, Zod, and a calm editorial UI that converts uploaded PDFs/PPTX into grounded Q&A and mastery quizzes.",
       image: "/portfolio/aissistant_1.png",
-      images: ["/portfolio/aissistant_1.png"],
+      images: ["/portfolio/aissistant_1.png", "/portfolio/aissistant_2.png"],
       tech: [
          "Next.js",
          "Tailwind CSS",
@@ -147,7 +147,7 @@ export const projects: Project[] = [
       solution:
          "Integrated @liveness/sdk into a role-based React + Express + PostgreSQL platform with live turnout monitoring and instant biometric verification.",
       image: "/portfolio/attendance_1.png",
-      images: ["/portfolio/attendance_1.png"],
+      images: ["/portfolio/attendance_1.png", "/portfolio/attendance_2.png"],
       tech: [
          "React",
          "Vite",
@@ -177,7 +177,7 @@ export const projects: Project[] = [
       solution:
          "Built a unified TypeScript + Next.js operations portal with role-scoped DTR tracking, GitHub activity visibility, and optional Slack alerts.",
       image: "/portfolio/worktrack_1.png",
-      images: ["/portfolio/worktrack_1.png"],
+      images: ["/portfolio/worktrack_1.png", "/portfolio/worktrack_2.png"],
       tech: ["TypeScript", "Next.js", "Tailwind CSS", "GitHub API", "Slack"],
       domain: "movietelle-worktrack.vercel.app",
       liveLink: "https://movietelle-worktrack.vercel.app",
