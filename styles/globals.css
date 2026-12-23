@@ -735,68 +735,77 @@ html.dark .theme-swap .cs-done { opacity: 1; transform: translateY(0); filter: b
 .proj-desc { font-size: 14px; color: var(--ink-2); max-width: 58ch; margin-bottom: 14px; }
 .proj-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .proj-shot {
-   max-width: 540px;
-   border: 1px solid var(--border);
-   border-radius: var(--radius);
-   overflow: hidden;
-   background: var(--surface);
+   max-width: 620px;
+   background: transparent;
    cursor: zoom-in;
-   transition: border-color 180ms var(--ease);
 }
-.proj-shot:hover { border-color: var(--ink); }
 .proj-shot-bar {
    display: flex;
    justify-content: space-between;
-   padding: 6px 10px;
-   border-bottom: 1px solid var(--border);
+   padding: 0 2px 8px;
    font-family: var(--mono);
    font-size: 10px;
    color: var(--ink-3);
-   background: var(--surface-2);
 }
 .proj-shot img { display: block; width: 100%; height: auto; }
 .proj-shot-stage {
    position: relative;
-   padding: 22px 24px 20px;
-   background: var(--surface-2);
+   padding: 6px 0 12px;
+   background: transparent;
    display: flex;
    align-items: flex-end;
-   justify-content: center;
+   justify-content: flex-end;
+}
+.proj-shot-stage::after {
+   content: "";
+   position: absolute;
+   left: 2%;
+   right: 2%;
+   bottom: 4px;
+   height: 12px;
+   border-radius: 50%;
+   background: radial-gradient(ellipse at center, rgba(17, 17, 16, 0.22) 0%, rgba(17, 17, 16, 0) 72%);
+   pointer-events: none;
+   z-index: 0;
+}
+html.dark .proj-shot-stage::after {
+   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 72%);
 }
 
-/* Literal Sleek Laptop Bezel (Screen Lid + Webcam + Metallic Base Lip) */
+/* Literal MacBook-style Laptop Bezel (Matches Reference: Top Notch + Thin Bezel + Aluminum Base) */
 .laptop-mockup {
-   width: 86%;
-   max-width: 600px;
-   margin-right: 8%;
+   position: relative;
+   z-index: 1;
+   width: 84%;
+   max-width: 580px;
    display: flex;
    flex-direction: column;
    align-items: center;
 }
 .laptop-lid {
    position: relative;
-   width: 100%;
+   width: 93%;
    aspect-ratio: 16 / 10;
-   background: #141413;
-   border: 1.5px solid #2e2d2a;
-   border-radius: 10px 10px 2px 2px;
-   padding: 10px 8px 8px;
-   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+   background: #111110;
+   border: 2px solid #262523;
+   border-radius: 12px 12px 2px 2px;
+   padding: 7px 7px 10px;
 }
 .laptop-cam {
    position: absolute;
-   top: 4px;
+   top: 6px;
    left: 50%;
    transform: translateX(-50%);
-   width: 3px;
-   height: 3px;
-   border-radius: 50%;
-   background: #3d3b36;
+   width: 11%;
+   height: 7px;
+   border-radius: 0 0 5px 5px;
+   background: #111110;
+   z-index: 3;
 }
 .laptop-screen {
    width: 100%;
    height: 100%;
-   border-radius: 2px;
+   border-radius: 4px 4px 1px 1px;
    overflow: hidden;
    background: #0d0d0c;
 }
@@ -809,59 +818,60 @@ html.dark .theme-swap .cs-done { opacity: 1; transform: translateY(0); filter: b
 }
 .laptop-base {
    position: relative;
-   width: 108%;
-   height: 10px;
-   background: linear-gradient(180deg, #d6d3cb 0%, #aba79e 100%);
-   border-radius: 0 0 8px 8px;
-   border: 1px solid #969289;
-   border-top: none;
+   width: 100%;
+   height: 11px;
+   background: linear-gradient(180deg, #dad8d2 0%, #9f9c95 65%, #7c7973 100%);
+   border-radius: 1px 1px 8px 8px;
 }
 html.dark .laptop-base {
-   background: linear-gradient(180deg, #3c3a36 0%, #242320 100%);
-   border-color: #4a4843;
+   background: linear-gradient(180deg, #4b4944 0%, #2b2a27 70%, #1d1c1a 100%);
 }
 .laptop-lip {
    position: absolute;
    top: 0;
    left: 50%;
    transform: translateX(-50%);
-   width: 16%;
+   width: 15%;
    height: 4px;
-   background: rgba(0, 0, 0, 0.22);
+   background: rgba(0, 0, 0, 0.24);
    border-radius: 0 0 4px 4px;
 }
 
-/* Literal Sleek Phone Bezel (Dark Frame + Camera Pill + Home Bar) */
+/* Literal Front-Left Phone Bezel (Matches Reference: Flush Bottom + Dynamic Island + Home Bar) */
 .phone-overlay {
    position: absolute;
-   right: 18px;
-   bottom: 18px;
-   width: 23%;
+   left: 3%;
+   bottom: 12px;
+   z-index: 3;
+   width: 22.5%;
    min-width: 78px;
-   max-width: 152px;
-   aspect-ratio: 9 / 19;
-   border-radius: 18px;
-   border: 2px solid #2e2d2a;
-   background: #141413;
-   padding: 5px;
-   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+   max-width: 150px;
+   aspect-ratio: 9 / 19.2;
+   border-radius: 20px;
+   border: 2.5px solid #171614;
+   background: #111110;
+   padding: 4px;
+   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
    overflow: hidden;
+}
+html.dark .phone-overlay {
+   border-color: #363430;
 }
 .phone-notch {
    position: absolute;
-   top: 9px;
+   top: 8px;
    left: 50%;
    transform: translateX(-50%);
    width: 28%;
-   height: 5px;
+   height: 6px;
    border-radius: 99px;
-   background: #141413;
+   background: #111110;
    z-index: 2;
 }
 .phone-screen {
    width: 100%;
    height: 100%;
-   border-radius: 13px;
+   border-radius: 15px;
    overflow: hidden;
    background: #0d0d0c;
 }
@@ -874,13 +884,13 @@ html.dark .laptop-base {
 }
 .phone-home-bar {
    position: absolute;
-   bottom: 8px;
+   bottom: 7px;
    left: 50%;
    transform: translateX(-50%);
-   width: 34%;
+   width: 36%;
    height: 3px;
    border-radius: 99px;
-   background: rgba(255, 255, 255, 0.55);
+   background: rgba(17, 17, 16, 0.45);
    z-index: 2;
 }
 
