@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/constants/project";
 
 interface CaseStudyOverlayProps {
@@ -23,6 +23,7 @@ export function CaseStudyOverlay({
    onOpenLightbox,
 }: CaseStudyOverlayProps) {
    const overlayRef = useRef<HTMLDivElement | null>(null);
+   const [shotIdx, setShotIdx] = useState(0);
 
    useEffect(() => {
       if (project && overlayRef.current) {
@@ -31,6 +32,13 @@ export function CaseStudyOverlay({
    }, [project]);
 
    const isOpen = Boolean(project);
+   const gallery = project?.images?.length
+      ? project.images
+      : project
+        ? [project.image]
+        : [];
+   const safeIdx = shotIdx < gallery.length ? shotIdx : 0;
+   const activeShot = gallery[safeIdx] ?? project?.image ?? "";
 
    return (
       <div
@@ -77,25 +85,51 @@ export function CaseStudyOverlay({
 
                <div>
                   {project.group === "live" && project.domain ? (
-                     <div
-                        className="proj-shot"
-                        style={{ maxWidth: 740 }}
-                        onClick={() =>
-                           onOpenLightbox(
-                              project.image,
-                              `${project.title} · ${project.domain}`,
-                           )
-                        }>
-                        <div className="proj-shot-bar">
-                           <span>{project.domain}</span>
-                           <span>click to zoom</span>
+                     <>
+                        <div
+                           className="proj-shot"
+                           style={{ maxWidth: 740 }}
+                           onClick={() =>
+                              onOpenLightbox(
+                                 activeShot,
+                                 `${project.title} · ${project.domain}`,
+                              )
+                           }>
+                           <div className="proj-shot-bar">
+                              <span>{project.domain}</span>
+                              <span>
+                                 {gallery.length > 1
+                                    ? `${safeIdx + 1} / ${gallery.length} · click to zoom`
+                                    : "click to zoom"}
+                              </span>
+                           </div>
+                           {/* eslint-disable-next-line @next/next/no-img-element */}
+                           <img
+                              src={activeShot}
+                              alt={`${project.title} live capture ${safeIdx + 1}`}
+                           />
                         </div>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                           src={project.image}
-                           alt={`${project.title} live capture`}
-                        />
-                     </div>
+                        {gallery.length > 1 && (
+                           <div
+                              style={{
+                                 display: "flex",
+                                 gap: 8,
+                                 marginTop: 10,
+                                 flexWrap: "wrap",
+                              }}>
+                              {gallery.map((src, i) => (
+                                 <button
+                                    key={src}
+                                    type="button"
+                                    className={`btn${safeIdx === i ? " primary" : ""}`}
+                                    style={{ height: 28, padding: "0 10px" }}
+                                    onClick={() => setShotIdx(i)}>
+                                    View 0{i + 1}
+                                 </button>
+                              ))}
+                           </div>
+                        )}
+                     </>
                   ) : (
                      project.repoMeta && (
                         <div className="repo-spec" style={{ maxWidth: 740 }}>
@@ -154,7 +188,10 @@ export function CaseStudyOverlay({
                      <button
                         type="button"
                         className="btn"
-                        onClick={() => onSelectProject(prevProject.slug)}>
+                        onClick={() => {
+                           setShotIdx(0);
+                           onSelectProject(prevProject.slug);
+                        }}>
                         ← {prevProject.title.split(" — ")[0]}
                      </button>
                   )}
@@ -162,7 +199,10 @@ export function CaseStudyOverlay({
                      <button
                         type="button"
                         className="btn"
-                        onClick={() => onSelectProject(nextProject.slug)}>
+                        onClick={() => {
+                           setShotIdx(0);
+                           onSelectProject(nextProject.slug);
+                        }}>
                         {nextProject.title.split(" — ")[0]} →
                      </button>
                   )}

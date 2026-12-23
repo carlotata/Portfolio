@@ -64,8 +64,8 @@ export const projects: Project[] = [
          "Home cooks waste ingredients and time scrolling through ad-heavy recipe blogs that require specialty items they do not have.",
       solution:
          "Designed and shipped an installable Next.js + Tailwind PWA focused on instant ingredient-to-recipe matching, calm typography, and distraction-free cooking steps.",
-      image: "/portfolio/tomo_live.webp",
-      images: ["/portfolio/tomo_live.webp"],
+      image: "/portfolio/tomo_1.png",
+      images: ["/portfolio/tomo_1.png", "/portfolio/tomo_2.png"],
       tech: ["Next.js", "TypeScript", "Tailwind CSS", "PWA"],
       domain: "tomokitchen.vercel.app",
       liveLink: "https://tomokitchen.vercel.app/",
@@ -87,8 +87,8 @@ export const projects: Project[] = [
          "Traditional identity verification sends raw video streams to heavy backend servers, adding latency, privacy risk, and cloud cost.",
       solution:
          "Engineered an on-device MediaPipe + TensorFlow.js liveness pipeline with a PostgreSQL + pgvector verification layer and minimal developer SDK.",
-      image: "/portfolio/liveness_live.webp",
-      images: ["/portfolio/liveness_live.webp"],
+      image: "/portfolio/liveness_1.png",
+      images: ["/portfolio/liveness_1.png"],
       tech: [
          "JavaScript",
          "MediaPipe",
@@ -117,8 +117,8 @@ export const projects: Project[] = [
          "Generic chatbots hallucinate outside class notes, leaving students unsure whether they actually mastered exam topics.",
       solution:
          "Shipped a Next.js App Router frontend with TanStack Query, Zod, and a calm editorial UI that converts uploaded PDFs/PPTX into grounded Q&A and mastery quizzes.",
-      image: "/portfolio/aissistant_live.webp",
-      images: ["/portfolio/aissistant_live.webp"],
+      image: "/portfolio/aissistant_1.png",
+      images: ["/portfolio/aissistant_1.png"],
       tech: [
          "Next.js",
          "Tailwind CSS",
@@ -146,8 +146,8 @@ export const projects: Project[] = [
          "Manual classroom roll calls waste lecture time and allow proxy sign-ins.",
       solution:
          "Integrated @liveness/sdk into a role-based React + Express + PostgreSQL platform with live turnout monitoring and instant biometric verification.",
-      image: "/portfolio/attendance_live.webp",
-      images: ["/portfolio/attendance_live.webp"],
+      image: "/portfolio/attendance_1.png",
+      images: ["/portfolio/attendance_1.png"],
       tech: [
          "React",
          "Vite",
@@ -176,8 +176,8 @@ export const projects: Project[] = [
          "Small remote teams scatter attendance logs, DTR corrections, and developer activity across disconnected spreadsheets.",
       solution:
          "Built a unified TypeScript + Next.js operations portal with role-scoped DTR tracking, GitHub activity visibility, and optional Slack alerts.",
-      image: "/portfolio/worktrack_live.webp",
-      images: ["/portfolio/worktrack_live.webp"],
+      image: "/portfolio/worktrack_1.png",
+      images: ["/portfolio/worktrack_1.png"],
       tech: ["TypeScript", "Next.js", "Tailwind CSS", "GitHub API", "Slack"],
       domain: "movietelle-worktrack.vercel.app",
       liveLink: "https://movietelle-worktrack.vercel.app",
