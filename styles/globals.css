@@ -1355,6 +1355,21 @@ html.menu-locked { overflow: hidden; }
    .proj-trigger { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; }
    .proj-inner { padding-left: 0; }
    .proj-shot, .repo-spec { max-width: 100%; }
+   .laptop-lid { border-width: 1.5px; border-radius: 7px 7px 2px 2px; padding: 4px 4px 5px; }
+   .laptop-cam { top: 3px; height: 4px; }
+   .laptop-base { height: 6px; border-radius: 1px 1px 5px 5px; }
+   .laptop-lip { height: 2.5px; }
+   .phone-overlay {
+      left: 2%;
+      bottom: 12px;
+      border-width: 1.5px;
+      border-radius: 12px;
+      padding: 2.5px;
+      min-width: 72px;
+   }
+   .phone-notch { top: 4px; height: 3px; }
+   .phone-screen { border-radius: 9px; }
+   .phone-home-bar { bottom: 4px; height: 2px; }
    .repo-spec { grid-template-columns: 1fr; }
    .contact-row { flex-direction: column; align-items: flex-start; gap: 8px; }
    .contact-val { word-break: break-all; }
