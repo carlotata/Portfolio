@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Project } from "@/constants/project";
 
 interface CaseStudyOverlayProps {
@@ -23,7 +23,6 @@ export function CaseStudyOverlay({
    onOpenLightbox,
 }: CaseStudyOverlayProps) {
    const overlayRef = useRef<HTMLDivElement | null>(null);
-   const [shotIdx, setShotIdx] = useState(0);
 
    useEffect(() => {
       if (project && overlayRef.current) {
@@ -32,13 +31,8 @@ export function CaseStudyOverlay({
    }, [project]);
 
    const isOpen = Boolean(project);
-   const gallery = project?.images?.length
-      ? project.images
-      : project
-        ? [project.image]
-        : [];
-   const safeIdx = shotIdx < gallery.length ? shotIdx : 0;
-   const activeShot = gallery[safeIdx] ?? project?.image ?? "";
+   const mobileShot =
+      project?.images && project.images.length > 1 ? project.images[1] : null;
 
    return (
       <div
@@ -85,51 +79,43 @@ export function CaseStudyOverlay({
 
                <div>
                   {project.group === "live" && project.domain ? (
-                     <>
-                        <div
-                           className="proj-shot"
-                           style={{ maxWidth: 740 }}
-                           onClick={() =>
-                              onOpenLightbox(
-                                 activeShot,
-                                 `${project.title} · ${project.domain}`,
-                              )
-                           }>
-                           <div className="proj-shot-bar">
-                              <span>{project.domain}</span>
-                              <span>
-                                 {gallery.length > 1
-                                    ? `${safeIdx + 1} / ${gallery.length} · click to zoom`
-                                    : "click to zoom"}
-                              </span>
-                           </div>
+                     <div
+                        className="proj-shot"
+                        style={{ maxWidth: 740 }}
+                        onClick={() =>
+                           onOpenLightbox(
+                              project.image,
+                              `${project.title} · ${project.domain}`,
+                           )
+                        }>
+                        <div className="proj-shot-bar">
+                           <span>{project.domain}</span>
+                           <span>
+                              {mobileShot
+                                 ? "desktop + mobile · zoom"
+                                 : "click to zoom"}
+                           </span>
+                        </div>
+                        <div className="proj-shot-stage">
                            {/* eslint-disable-next-line @next/next/no-img-element */}
                            <img
-                              src={activeShot}
-                              alt={`${project.title} live capture ${safeIdx + 1}`}
+                              src={project.image}
+                              alt={`${project.title} desktop capture`}
                            />
+                           {mobileShot && (
+                              <div className="phone-overlay" aria-hidden="true">
+                                 <div className="phone-notch" />
+                                 <div className="phone-screen">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                       src={mobileShot}
+                                       alt={`${project.title} mobile capture`}
+                                    />
+                                 </div>
+                              </div>
+                           )}
                         </div>
-                        {gallery.length > 1 && (
-                           <div
-                              style={{
-                                 display: "flex",
-                                 gap: 8,
-                                 marginTop: 10,
-                                 flexWrap: "wrap",
-                              }}>
-                              {gallery.map((src, i) => (
-                                 <button
-                                    key={src}
-                                    type="button"
-                                    className={`btn${safeIdx === i ? " primary" : ""}`}
-                                    style={{ height: 28, padding: "0 10px" }}
-                                    onClick={() => setShotIdx(i)}>
-                                    View 0{i + 1}
-                                 </button>
-                              ))}
-                           </div>
-                        )}
-                     </>
+                     </div>
                   ) : (
                      project.repoMeta && (
                         <div className="repo-spec" style={{ maxWidth: 740 }}>
@@ -188,10 +174,7 @@ export function CaseStudyOverlay({
                      <button
                         type="button"
                         className="btn"
-                        onClick={() => {
-                           setShotIdx(0);
-                           onSelectProject(prevProject.slug);
-                        }}>
+                        onClick={() => onSelectProject(prevProject.slug)}>
                         ← {prevProject.title.split(" — ")[0]}
                      </button>
                   )}
@@ -199,10 +182,7 @@ export function CaseStudyOverlay({
                      <button
                         type="button"
                         className="btn"
-                        onClick={() => {
-                           setShotIdx(0);
-                           onSelectProject(nextProject.slug);
-                        }}>
+                        onClick={() => onSelectProject(nextProject.slug)}>
                         {nextProject.title.split(" — ")[0]} →
                      </button>
                   )}

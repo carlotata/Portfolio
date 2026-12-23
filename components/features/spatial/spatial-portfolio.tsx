@@ -1149,14 +1149,37 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                                                    <div className="proj-shot-bar">
                                                       <span>{p.domain}</span>
                                                       <span>
-                                                         live capture · zoom
+                                                         {p.images &&
+                                                         p.images.length > 1
+                                                            ? "desktop + mobile · zoom"
+                                                            : "live capture · zoom"}
                                                       </span>
                                                    </div>
-                                                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                   <img
-                                                      src={p.image}
-                                                      alt={`${p.title} live landing page`}
-                                                   />
+                                                   <div className="proj-shot-stage">
+                                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                      <img
+                                                         src={p.image}
+                                                         alt={`${p.title} live landing page`}
+                                                      />
+                                                      {p.images &&
+                                                         p.images[1] && (
+                                                            <div
+                                                               className="phone-overlay"
+                                                               aria-hidden="true">
+                                                               <div className="phone-notch" />
+                                                               <div className="phone-screen">
+                                                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                                  <img
+                                                                     src={
+                                                                        p
+                                                                           .images[1]
+                                                                     }
+                                                                     alt={`${p.title} mobile capture`}
+                                                                  />
+                                                               </div>
+                                                            </div>
+                                                         )}
+                                                   </div>
                                                 </div>
                                              ) : (
                                                 p.repoMeta && (
