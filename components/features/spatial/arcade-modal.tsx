@@ -471,6 +471,13 @@ function DinoGame({ active }: { active: boolean }) {
       return () => cancelAnimationFrame(rafId);
    }, [active]);
 
+   const setDucking = useCallback((down: boolean) => {
+      stateRef.current.ducking = down;
+      if (down && stateRef.current.dinoY > 0) {
+         stateRef.current.dinoVy = Math.min(stateRef.current.dinoVy, -6);
+      }
+   }, []);
+
    return (
       <div>
          <div
@@ -480,14 +487,47 @@ function DinoGame({ active }: { active: boolean }) {
                overflow: "hidden",
                background: "var(--bg)",
                cursor: "pointer",
+               touchAction: "none",
             }}
-            onClick={jump}>
+            onPointerDown={(e) => {
+               e.preventDefault();
+               jump();
+            }}>
             <canvas
                ref={canvasRef}
                width={620}
                height={170}
                style={{ width: "100%", height: "auto", display: "block" }}
             />
+         </div>
+         <div className="arcade-touch-bar">
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               style={{ flex: 1 }}
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  setDucking(true);
+               }}
+               onPointerUp={() => setDucking(false)}
+               onPointerLeave={() => setDucking(false)}
+               onPointerCancel={() => setDucking(false)}>
+               ↓ Duck
+            </button>
+            <button
+               type="button"
+               className="arcade-ctrl-btn accent"
+               style={{ flex: 1 }}
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  jump();
+               }}>
+               {status === "over"
+                  ? "↺ Restart"
+                  : status === "playing"
+                    ? "↑ Jump"
+                    : "▶ Start Run"}
+            </button>
          </div>
          <div
             style={{
@@ -501,9 +541,6 @@ function DinoGame({ active }: { active: boolean }) {
             <span className="micro">
                Space / ↑ Jump · ↓ Duck · HI {String(hiScore).padStart(5, "0")}
             </span>
-            <button type="button" className="btn primary" onClick={jump}>
-               {status === "over" ? "Restart" : status === "playing" ? "Jump" : "Start Run"}
-            </button>
          </div>
       </div>
    );
@@ -524,6 +561,14 @@ function SnakeGame({ active }: { active: boolean }) {
    const [over, setOver] = useState(false);
    const [running, setRunning] = useState(false);
    const dirRef = useRef<[number, number]>([1, 0]);
+   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+   const steer = useCallback((nx: number, ny: number) => {
+      const [dx, dy] = dirRef.current;
+      if (nx === -dx && ny === -dy) return;
+      dirRef.current = [nx, ny];
+      setRunning(true);
+   }, []);
 
    const reset = useCallback(() => {
       dirRef.current = [1, 0];
@@ -541,28 +586,23 @@ function SnakeGame({ active }: { active: boolean }) {
    useEffect(() => {
       if (!active) return;
       const onKey = (e: KeyboardEvent) => {
-         const [dx, dy] = dirRef.current;
-         if ((e.key === "ArrowUp" || e.key === "w") && dy !== 1) {
+         if (e.key === "ArrowUp" || e.key === "w") {
             e.preventDefault();
-            dirRef.current = [0, -1];
-            setRunning(true);
-         } else if ((e.key === "ArrowDown" || e.key === "s") && dy !== -1) {
+            steer(0, -1);
+         } else if (e.key === "ArrowDown" || e.key === "s") {
             e.preventDefault();
-            dirRef.current = [0, 1];
-            setRunning(true);
-         } else if ((e.key === "ArrowLeft" || e.key === "a") && dx !== 1) {
+            steer(0, 1);
+         } else if (e.key === "ArrowLeft" || e.key === "a") {
             e.preventDefault();
-            dirRef.current = [-1, 0];
-            setRunning(true);
-         } else if ((e.key === "ArrowRight" || e.key === "d") && dx !== -1) {
+            steer(-1, 0);
+         } else if (e.key === "ArrowRight" || e.key === "d") {
             e.preventDefault();
-            dirRef.current = [1, 0];
-            setRunning(true);
+            steer(1, 0);
          }
       };
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
-   }, [active]);
+   }, [active, steer]);
 
    useEffect(() => {
       if (!active || !running || over) return;
@@ -604,16 +644,35 @@ function SnakeGame({ active }: { active: boolean }) {
    return (
       <div>
          <div
+            onTouchStart={(e) => {
+               const t = e.touches[0];
+               touchStartRef.current = { x: t.clientX, y: t.clientY };
+            }}
+            onTouchEnd={(e) => {
+               const start = touchStartRef.current;
+               if (!start) return;
+               const t = e.changedTouches[0];
+               const dx = t.clientX - start.x;
+               const dy = t.clientY - start.y;
+               touchStartRef.current = null;
+               if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+               if (Math.abs(dx) > Math.abs(dy)) {
+                  steer(dx > 0 ? 1 : -1, 0);
+               } else {
+                  steer(0, dy > 0 ? 1 : -1);
+               }
+            }}
             style={{
                display: "grid",
                gridTemplateColumns: `repeat(${GRID}, 1fr)`,
                gap: 2,
-               maxWidth: 288,
+               maxWidth: "min(272px, 100%)",
                margin: "0 auto",
                padding: 6,
                border: "1px solid var(--border)",
                borderRadius: "var(--radius)",
                background: "var(--bg)",
+               touchAction: "none",
             }}>
             {Array.from({ length: GRID * GRID }).map((_, idx) => {
                const x = idx % GRID;
@@ -639,6 +698,50 @@ function SnakeGame({ active }: { active: boolean }) {
                );
             })}
          </div>
+         <div className="arcade-dpad" aria-label="Snake controls">
+            <div />
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Up"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  steer(0, -1);
+               }}>
+               ↑
+            </button>
+            <div />
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Left"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  steer(-1, 0);
+               }}>
+               ←
+            </button>
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Down"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  steer(0, 1);
+               }}>
+               ↓
+            </button>
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Right"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  steer(1, 0);
+               }}>
+               →
+            </button>
+         </div>
          <div
             style={{
                display: "flex",
@@ -649,7 +752,7 @@ function SnakeGame({ active }: { active: boolean }) {
                gap: 8,
             }}>
             <span className="micro">
-               Arrows / WASD · Score {score} {over ? "· Game Over" : ""}
+               Swipe / Arrows · Score {score} {over ? "· Game Over" : ""}
             </span>
             <button type="button" className="btn primary" onClick={reset}>
                {over ? "Play Again" : running ? "Restart" : "Start Snake"}
@@ -692,6 +795,7 @@ function Game2048({ active }: { active: boolean }) {
       spawnTile(spawnTile(Array(16).fill(0))),
    );
    const [score, setScore] = useState(0);
+   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
    const move = useCallback((dir: "left" | "right" | "up" | "down") => {
       setBoard((prev) => {
@@ -757,16 +861,35 @@ function Game2048({ active }: { active: boolean }) {
    return (
       <div>
          <div
+            onTouchStart={(e) => {
+               const t = e.touches[0];
+               touchStartRef.current = { x: t.clientX, y: t.clientY };
+            }}
+            onTouchEnd={(e) => {
+               const start = touchStartRef.current;
+               if (!start) return;
+               const t = e.changedTouches[0];
+               const dx = t.clientX - start.x;
+               const dy = t.clientY - start.y;
+               touchStartRef.current = null;
+               if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+               if (Math.abs(dx) > Math.abs(dy)) {
+                  move(dx > 0 ? "right" : "left");
+               } else {
+                  move(dy > 0 ? "down" : "up");
+               }
+            }}
             style={{
                display: "grid",
                gridTemplateColumns: "repeat(4, 1fr)",
                gap: 6,
-               maxWidth: 288,
+               maxWidth: "min(272px, 100%)",
                margin: "0 auto",
                padding: 8,
                border: "1px solid var(--border)",
                borderRadius: "var(--radius)",
                background: "var(--bg)",
+               touchAction: "none",
             }}>
             {board.map((val, i) => {
                const hot = val >= 64;
@@ -802,6 +925,48 @@ function Game2048({ active }: { active: boolean }) {
                );
             })}
          </div>
+         <div className="arcade-touch-bar" aria-label="2048 controls">
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Move Left"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  move("left");
+               }}>
+               ←
+            </button>
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Move Up"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  move("up");
+               }}>
+               ↑
+            </button>
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Move Down"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  move("down");
+               }}>
+               ↓
+            </button>
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Move Right"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  move("right");
+               }}>
+               →
+            </button>
+         </div>
          <div
             style={{
                display: "flex",
@@ -811,7 +976,7 @@ function Game2048({ active }: { active: boolean }) {
                flexWrap: "wrap",
                gap: 8,
             }}>
-            <span className="micro">Arrows / WASD · Score {score}</span>
+            <span className="micro">Swipe / Arrows · Score {score}</span>
             <button type="button" className="btn primary" onClick={reset}>
                New Grid
             </button>
@@ -955,41 +1120,61 @@ function TetrisGame({ active }: { active: boolean }) {
       return () => window.clearInterval(id);
    }, [active, over, stepDown]);
 
+   const moveLeft = useCallback(() => {
+      if (over) return;
+      if (!collides(grid, piece.shape, piece.x - 1, piece.y)) {
+         setPiece((p) => ({ ...p, x: p.x - 1 }));
+      }
+   }, [over, collides, grid, piece]);
+
+   const moveRight = useCallback(() => {
+      if (over) return;
+      if (!collides(grid, piece.shape, piece.x + 1, piece.y)) {
+         setPiece((p) => ({ ...p, x: p.x + 1 }));
+      }
+   }, [over, collides, grid, piece]);
+
+   const rotatePiece = useCallback(() => {
+      if (over) return;
+      const rot = rotateMatrix(piece.shape);
+      if (!collides(grid, rot, piece.x, piece.y)) {
+         playArcadeSound("move");
+         setPiece((p) => ({ ...p, shape: rot }));
+      }
+   }, [over, collides, grid, piece]);
+
+   const hardDrop = useCallback(() => {
+      if (over) return;
+      let dropY = piece.y;
+      while (!collides(grid, piece.shape, piece.x, dropY + 1)) {
+         dropY += 1;
+      }
+      lockAndAdvance(grid, { ...piece, y: dropY });
+   }, [over, collides, grid, piece, lockAndAdvance]);
+
    useEffect(() => {
       if (!active || over) return;
       const onKey = (e: KeyboardEvent) => {
          if (e.key === "ArrowLeft" || e.key === "a") {
             e.preventDefault();
-            if (!collides(grid, piece.shape, piece.x - 1, piece.y)) {
-               setPiece((p) => ({ ...p, x: p.x - 1 }));
-            }
+            moveLeft();
          } else if (e.key === "ArrowRight" || e.key === "d") {
             e.preventDefault();
-            if (!collides(grid, piece.shape, piece.x + 1, piece.y)) {
-               setPiece((p) => ({ ...p, x: p.x + 1 }));
-            }
+            moveRight();
          } else if (e.key === "ArrowDown" || e.key === "s") {
             e.preventDefault();
             stepDown();
          } else if (e.key === "ArrowUp" || e.key === "w") {
             e.preventDefault();
-            const rot = rotateMatrix(piece.shape);
-            if (!collides(grid, rot, piece.x, piece.y)) {
-               playArcadeSound("move");
-               setPiece((p) => ({ ...p, shape: rot }));
-            }
+            rotatePiece();
          } else if (e.code === "Space") {
             e.preventDefault();
-            let dropY = piece.y;
-            while (!collides(grid, piece.shape, piece.x, dropY + 1)) {
-               dropY += 1;
-            }
-            lockAndAdvance(grid, { ...piece, y: dropY });
+            hardDrop();
          }
       };
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
-   }, [active, over, grid, piece, collides, stepDown, lockAndAdvance]);
+   }, [active, over, moveLeft, moveRight, stepDown, rotatePiece, hardDrop]);
 
    const reset = () => {
       const fresh = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
@@ -1024,12 +1209,13 @@ function TetrisGame({ active }: { active: boolean }) {
                display: "grid",
                gridTemplateColumns: `repeat(${COLS}, 1fr)`,
                gap: 2,
-               maxWidth: 210,
+               width: "min(200px, 52vw, calc(46dvh * 10 / 18))",
                margin: "0 auto",
                padding: 6,
                border: "1px solid var(--border)",
                borderRadius: "var(--radius)",
                background: "var(--bg)",
+               touchAction: "none",
             }}>
             {display.flat().map((cell, idx) => (
                <div
@@ -1046,6 +1232,58 @@ function TetrisGame({ active }: { active: boolean }) {
                   }}
                />
             ))}
+         </div>
+         <div className="arcade-touch-bar" aria-label="Tetris controls">
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Move Left"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  moveLeft();
+               }}>
+               ←
+            </button>
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Move Right"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  moveRight();
+               }}>
+               →
+            </button>
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Rotate"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  rotatePiece();
+               }}>
+               ↻
+            </button>
+            <button
+               type="button"
+               className="arcade-ctrl-btn"
+               aria-label="Soft Drop"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  stepDown();
+               }}>
+               ↓
+            </button>
+            <button
+               type="button"
+               className="arcade-ctrl-btn accent"
+               aria-label="Hard Drop"
+               onPointerDown={(e) => {
+                  e.preventDefault();
+                  hardDrop();
+               }}>
+               ⤓
+            </button>
          </div>
          <div
             style={{
@@ -1174,14 +1412,14 @@ function TypingGame({ active }: { active: boolean }) {
          <div
             onClick={() => inputRef.current?.focus()}
             style={{
-               padding: "18px 16px",
+               padding: "14px 14px",
                border: "1px solid var(--border)",
                borderRadius: "var(--radius)",
                background: "var(--bg)",
                fontFamily: "var(--mono)",
-               fontSize: 15,
-               lineHeight: 1.7,
-               minHeight: 112,
+               fontSize: 14,
+               lineHeight: 1.65,
+               minHeight: 88,
                cursor: "text",
                userSelect: "none",
             }}>
@@ -1238,6 +1476,7 @@ function TypingGame({ active }: { active: boolean }) {
                alignItems: "center",
                marginTop: 12,
                minHeight: 36,
+               flexWrap: "wrap",
                gap: 8,
             }}>
             <span className="micro">Mechanical PBT SFX · 100% Offline</span>

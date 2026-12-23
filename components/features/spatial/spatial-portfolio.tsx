@@ -304,8 +304,46 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
    useEffect(() => {
       return () => {
          document.documentElement.classList.remove("menu-locked");
+         document.documentElement.classList.remove("modal-locked");
       };
    }, []);
+
+   // Lock background scroll on mobile & desktop whenever ArcadeModal or Lightbox is open
+   useEffect(() => {
+      const locked = activeGame !== null || lightbox !== null;
+      if (!locked) return;
+
+      const scrollY = window.scrollY;
+      const html = document.documentElement;
+      const body = document.body;
+      html.classList.add("modal-locked");
+
+      const prevPosition = body.style.position;
+      const prevTop = body.style.top;
+      const prevLeft = body.style.left;
+      const prevRight = body.style.right;
+      const prevWidth = body.style.width;
+
+      if (!isDesktop()) {
+         body.style.position = "fixed";
+         body.style.top = `-${scrollY}px`;
+         body.style.left = "0";
+         body.style.right = "0";
+         body.style.width = "100%";
+      }
+
+      return () => {
+         html.classList.remove("modal-locked");
+         if (!isDesktop()) {
+            body.style.position = prevPosition;
+            body.style.top = prevTop;
+            body.style.left = prevLeft;
+            body.style.right = prevRight;
+            body.style.width = prevWidth;
+            window.scrollTo(0, scrollY);
+         }
+      };
+   }, [activeGame, lightbox]);
 
    // Smart wheel handoff on desktop
    useEffect(() => {

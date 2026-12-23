@@ -1,8 +1,14 @@
 "use client";
 
 let audioCtx: AudioContext | null = null;
+let masterOut: GainNode | null = null;
 
-function getCtx(): AudioContext | null {
+/**
+ * Shared AudioContext + master safety limiter chain.
+ * Target SFX loudness sits around -14 to -10 dBFS with a soft DynamicsCompressor
+ * at -6 dB so rapid or overlapping sounds never clip or startle the listener.
+ */
+function getAudio(): { ctx: AudioContext; out: AudioNode } | null {
    if (typeof window === "undefined") return null;
    if (!audioCtx) {
       const Ctx =
@@ -11,11 +17,25 @@ function getCtx(): AudioContext | null {
             .webkitAudioContext;
       if (!Ctx) return null;
       audioCtx = new Ctx();
+
+      const master = audioCtx.createGain();
+      master.gain.value = 1.0;
+
+      const limiter = audioCtx.createDynamicsCompressor();
+      limiter.threshold.value = -6;
+      limiter.knee.value = 6;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.08;
+
+      master.connect(limiter);
+      limiter.connect(audioCtx.destination);
+      masterOut = master;
    }
    if (audioCtx.state === "suspended") {
       audioCtx.resume().catch(() => {});
    }
-   return audioCtx;
+   return masterOut ? { ctx: audioCtx, out: masterOut } : null;
 }
 
 /**
@@ -23,8 +43,9 @@ function getCtx(): AudioContext | null {
  * Two-stage detent: sharp filtered noise transient + resonant housing thock.
  */
 export function playSwitchClick(toDark: boolean) {
-   const ctx = getCtx();
-   if (!ctx) return;
+   const audio = getAudio();
+   if (!audio) return;
+   const { ctx, out } = audio;
 
    const now = ctx.currentTime;
 
@@ -44,15 +65,15 @@ export function playSwitchClick(toDark: boolean) {
    filter.Q.setValueAtTime(1.8, now);
 
    const noiseGain = ctx.createGain();
-   noiseGain.gain.setValueAtTime(0.28, now);
+   noiseGain.gain.setValueAtTime(0.42, now);
    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.014);
 
    noise.connect(filter);
    filter.connect(noiseGain);
-   noiseGain.connect(ctx.destination);
+   noiseGain.connect(out);
    noise.start(now);
 
-   // 2. Resonant plastic/metal switch housing thock (8ms after initial snap)
+   // 2. Resonant plastic/metal switch housing thock (6ms after initial snap)
    const osc = ctx.createOscillator();
    const oscGain = ctx.createGain();
    osc.type = "triangle";
@@ -61,11 +82,11 @@ export function playSwitchClick(toDark: boolean) {
    osc.frequency.setValueAtTime(startFreq, now + 0.006);
    osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.036);
 
-   oscGain.gain.setValueAtTime(0.18, now + 0.006);
+   oscGain.gain.setValueAtTime(0.28, now + 0.006);
    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
 
    osc.connect(oscGain);
-   oscGain.connect(ctx.destination);
+   oscGain.connect(out);
    osc.start(now + 0.006);
    osc.stop(now + 0.042);
 }
@@ -76,8 +97,9 @@ export type ArcadeSoundType = "jump" | "score" | "move" | "drop" | "gameover";
  * Clean retro-tactile synthesized SFX for the offline arcade games.
  */
 export function playArcadeSound(type: ArcadeSoundType) {
-   const ctx = getCtx();
-   if (!ctx) return;
+   const audio = getAudio();
+   if (!audio) return;
+   const { ctx, out } = audio;
 
    const now = ctx.currentTime;
 
@@ -87,10 +109,10 @@ export function playArcadeSound(type: ArcadeSoundType) {
       osc.type = "square";
       osc.frequency.setValueAtTime(220, now);
       osc.frequency.exponentialRampToValueAtTime(520, now + 0.085);
-      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.setValueAtTime(0.16, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
       osc.start(now);
       osc.stop(now + 0.1);
       return;
@@ -104,10 +126,10 @@ export function playArcadeSound(type: ArcadeSoundType) {
          osc.type = "square";
          const t = now + i * 0.055;
          osc.frequency.setValueAtTime(freq, t);
-         gain.gain.setValueAtTime(0.06, t);
+         gain.gain.setValueAtTime(0.15, t);
          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
          osc.connect(gain);
-         gain.connect(ctx.destination);
+         gain.connect(out);
          osc.start(t);
          osc.stop(t + 0.085);
       });
@@ -120,10 +142,10 @@ export function playArcadeSound(type: ArcadeSoundType) {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(420, now);
       osc.frequency.exponentialRampToValueAtTime(280, now + 0.025);
-      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.setValueAtTime(0.16, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
       osc.start(now);
       osc.stop(now + 0.03);
       return;
@@ -135,10 +157,10 @@ export function playArcadeSound(type: ArcadeSoundType) {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(160, now);
       osc.frequency.exponentialRampToValueAtTime(65, now + 0.06);
-      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.setValueAtTime(0.24, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
       osc.start(now);
       osc.stop(now + 0.07);
       return;
@@ -152,10 +174,10 @@ export function playArcadeSound(type: ArcadeSoundType) {
          osc.type = "sawtooth";
          const t = now + i * 0.095;
          osc.frequency.setValueAtTime(freq, t);
-         gain.gain.setValueAtTime(0.06, t);
+         gain.gain.setValueAtTime(0.14, t);
          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
          osc.connect(gain);
-         gain.connect(ctx.destination);
+         gain.connect(out);
          osc.start(t);
          osc.stop(t + 0.12);
       });
@@ -167,8 +189,9 @@ export function playArcadeSound(type: ArcadeSoundType) {
  * Layers: (1) keycap transient click, (2) woody switch-stem bottom-out, (3) plate thump.
  */
 export function playKeyClick(kind: "key" | "space" | "error" = "key") {
-   const ctx = getCtx();
-   if (!ctx) return;
+   const audio = getAudio();
+   if (!audio) return;
+   const { ctx, out } = audio;
 
    const now = ctx.currentTime;
    const variance = 0.9 + Math.random() * 0.2;
@@ -205,7 +228,7 @@ export function playKeyClick(kind: "key" | "space" | "error" = "key") {
 
       src.connect(flt);
       flt.connect(g);
-      g.connect(ctx.destination);
+      g.connect(out);
       src.start(now + delay);
    };
 
@@ -216,7 +239,7 @@ export function playKeyClick(kind: "key" | "space" | "error" = "key") {
       "bandpass",
       (isSpace ? 2600 : isError ? 1200 : 3800) * variance,
       1.6,
-      isError ? 0.18 : 0.26,
+      isError ? 0.28 : 0.38,
       0,
    );
 
@@ -227,7 +250,7 @@ export function playKeyClick(kind: "key" | "space" | "error" = "key") {
       "bandpass",
       (isSpace ? 420 : isError ? 320 : 680) * variance,
       2.4,
-      isSpace ? 0.42 : 0.34,
+      isSpace ? 0.58 : 0.48,
       0.002,
    );
 
@@ -238,7 +261,7 @@ export function playKeyClick(kind: "key" | "space" | "error" = "key") {
       "lowpass",
       (isSpace ? 150 : 210) * variance,
       0.8,
-      isSpace ? 0.36 : 0.24,
+      isSpace ? 0.5 : 0.36,
       0.003,
    );
 }
@@ -247,8 +270,9 @@ export function playKeyClick(kind: "key" | "space" | "error" = "key") {
  * Subtle airy camera-glide swoosh for 2D spatial stop transitions.
  */
 export function playCameraSwoosh() {
-   const ctx = getCtx();
-   if (!ctx) return;
+   const audio = getAudio();
+   if (!audio) return;
+   const { ctx, out } = audio;
 
    const now = ctx.currentTime;
    const dur = 0.16;
@@ -271,31 +295,32 @@ export function playCameraSwoosh() {
 
    const gain = ctx.createGain();
    gain.gain.setValueAtTime(0.001, now);
-   gain.gain.linearRampToValueAtTime(0.055, now + dur * 0.35);
+   gain.gain.linearRampToValueAtTime(0.16, now + dur * 0.35);
    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
    noise.connect(filter);
    filter.connect(gain);
-   gain.connect(ctx.destination);
+   gain.connect(out);
    noise.start(now);
 }
 
 /**
- * Ultra-subtle UI tick for accordions, copies, and modal triggers.
+ * Crisp UI tick for accordions, copies, and modal triggers.
  */
 export function playUiTick() {
-   const ctx = getCtx();
-   if (!ctx) return;
+   const audio = getAudio();
+   if (!audio) return;
+   const { ctx, out } = audio;
    const now = ctx.currentTime;
    const osc = ctx.createOscillator();
    const gain = ctx.createGain();
    osc.type = "sine";
    osc.frequency.setValueAtTime(680, now);
    osc.frequency.exponentialRampToValueAtTime(340, now + 0.018);
-   gain.gain.setValueAtTime(0.04, now);
+   gain.gain.setValueAtTime(0.15, now);
    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
    osc.connect(gain);
-   gain.connect(ctx.destination);
+   gain.connect(out);
    osc.start(now);
    osc.stop(now + 0.022);
 }
@@ -304,8 +329,9 @@ export function playUiTick() {
  * Directional curtain roll-down / zip-up sound for the mobile hamburger menu.
  */
 export function playMenuCurtain(opening: boolean) {
-   const ctx = getCtx();
-   if (!ctx) return;
+   const audio = getAudio();
+   if (!audio) return;
+   const { ctx, out } = audio;
 
    const now = ctx.currentTime;
    const dur = opening ? 0.19 : 0.14;
@@ -333,11 +359,11 @@ export function playMenuCurtain(opening: boolean) {
 
    const gain = ctx.createGain();
    gain.gain.setValueAtTime(0.001, now);
-   gain.gain.linearRampToValueAtTime(0.075, now + dur * 0.35);
+   gain.gain.linearRampToValueAtTime(0.18, now + dur * 0.35);
    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
    src.connect(flt);
    flt.connect(gain);
-   gain.connect(ctx.destination);
+   gain.connect(out);
    src.start(now);
 }
