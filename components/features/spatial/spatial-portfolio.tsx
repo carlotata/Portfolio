@@ -158,9 +158,7 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
    const { resolvedTheme, setTheme } = useTheme();
    const [stop, setStop] = useState(initialStop);
    const [filter, setFilter] = useState<"all" | "live" | "github">("all");
-   const [openProjectSlug, setOpenProjectSlug] = useState<string | null>(
-      projects[0]?.slug ?? null,
-   );
+   const [openProjectSlug, setOpenProjectSlug] = useState<string | null>(null);
    const [caseSlug, setCaseSlug] = useState<string | null>(null);
    const [activeTool, setActiveTool] = useState<string | null>(null);
    const [activeGame, setActiveGame] = useState<ArcadeGameId | null>(null);
@@ -273,6 +271,8 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
       if (isDesktop()) {
          const pane = stopRefs.current[next];
          if (pane) pane.scrollTop = 0;
+      } else if (next === 0) {
+         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
          const target = stopRefs.current[next];
          if (target) target.scrollIntoView({ behavior: "smooth" });
@@ -1497,7 +1497,10 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                               type="button"
                               className="btn"
                               onClick={() => goToStop(0)}>
-                              ↺ Loop to Overview
+                              <span className="desktop-only">
+                                 ↺ Loop to Overview
+                              </span>
+                              <span className="mobile-only">↑ Back to Top</span>
                            </button>
                         </div>
                      </div>

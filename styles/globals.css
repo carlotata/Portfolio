@@ -110,6 +110,8 @@ html.dark {
 }
 
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.mobile-only { display: none; }
+.desktop-only { display: inline; }
 .micro {
    font-family: var(--mono);
    font-size: 10.5px;
@@ -1218,6 +1220,8 @@ html.dark .theme-swap .cs-done { opacity: 1; transform: translateY(0); filter: b
 html.menu-locked { overflow: hidden; }
 
 @media (max-width: 959px) {
+   .mobile-only { display: inline; }
+   .desktop-only { display: none; }
    html { height: auto; max-width: 100%; overflow-x: clip; overflow-y: auto; }
    body { height: auto; max-width: 100%; overflow-x: clip; overflow-y: visible; }
    .shell { display: block; width: 100%; max-width: 100%; height: auto; overflow-x: clip; padding-top: 54px; }
@@ -1258,6 +1262,7 @@ html.menu-locked { overflow: hidden; }
    .stop-inner { width: 100%; max-width: 100%; min-width: 0; }
    .stop-head { flex-wrap: wrap; gap: 8px; }
    .hero-grid { grid-template-columns: 1fr; gap: 22px; }
+   .hero-preview { display: none; }
    .portrait-frame { max-width: 210px; }
    .index-row { grid-template-columns: 28px minmax(0, 1fr); gap: 4px 10px; }
    .index-meta { grid-column: 2; white-space: normal; word-break: break-word; }
