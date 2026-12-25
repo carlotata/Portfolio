@@ -162,7 +162,7 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
    const [caseSlug, setCaseSlug] = useState<string | null>(null);
    const [activeTool, setActiveTool] = useState<string | null>(null);
    const [activeGame, setActiveGame] = useState<ArcadeGameId | null>(null);
-   const [viewerCount, setViewerCount] = useState(1);
+   const [profileViews, setProfileViews] = useState<number | null>(null);
    const [lightbox, setLightbox] = useState<{
       src: string;
       title: string;
@@ -431,49 +431,38 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
       return () => document.removeEventListener("keydown", onKeyDown);
    }, [stop, caseSlug, activeGame, lightbox, goToStop, toggleMenu]);
 
-   // Real-time viewers heartbeat
+   // Persistent total profile views (24h hashed-IP dedup via Upstash Redis)
    useEffect(() => {
-      const sessionId =
-         typeof crypto !== "undefined" && "randomUUID" in crypto
-            ? crypto.randomUUID()
-            : `v-${Math.random().toString(36).slice(2, 10)}`;
+      const controller = new AbortController();
+      const sessionKey = "portfolio:views:counted";
+      let alreadyCounted = false;
+      try {
+         alreadyCounted = window.sessionStorage.getItem(sessionKey) === "1";
+      } catch {
+         // Ignore storage restrictions
+      }
 
-      let active = true;
-      const ping = () => {
-         fetch("/api/viewers", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: sessionId }),
-         })
-            .then((r) => (r.ok ? r.json() : null))
-            .then((d: { count?: number } | null) => {
-               if (active && d && typeof d.count === "number") {
-                  setViewerCount(d.count);
+      fetch("/api/views", {
+         method: alreadyCounted ? "GET" : "POST",
+         signal: controller.signal,
+         cache: "no-store",
+      })
+         .then((r) => (r.ok ? r.json() : null))
+         .then((d: { count?: number } | null) => {
+            if (d && typeof d.count === "number" && Number.isFinite(d.count)) {
+               setProfileViews(d.count);
+               if (!alreadyCounted) {
+                  try {
+                     window.sessionStorage.setItem(sessionKey, "1");
+                  } catch {
+                     // Ignore storage write failure
+                  }
                }
-            })
-            .catch(() => {});
-      };
+            }
+         })
+         .catch(() => {});
 
-      ping();
-      const id = window.setInterval(ping, 15_000);
-      const onUnload = () => {
-         if (navigator.sendBeacon) {
-            navigator.sendBeacon(
-               "/api/viewers",
-               new Blob([JSON.stringify({ id: sessionId, leave: true })], {
-                  type: "application/json",
-               }),
-            );
-         }
-      };
-      window.addEventListener("beforeunload", onUnload);
-
-      return () => {
-         active = false;
-         window.clearInterval(id);
-         window.removeEventListener("beforeunload", onUnload);
-         onUnload();
-      };
+      return () => controller.abort();
    }, []);
 
    // Live Cebu clock (Asia/Manila)
@@ -878,11 +867,12 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
 
                <div className="sb-foot">
                   <div className="micro">Status</div>
-                  <div className="status-line" aria-live="polite">
+                  <div className="status-line tabular-nums" aria-live="polite">
                      <EyeSvg />
                      <span>
-                        {viewerCount} {viewerCount === 1 ? "viewer" : "viewers"}{" "}
-                        watching
+                        {profileViews !== null
+                           ? `${profileViews.toLocaleString()} ${profileViews === 1 ? "profile view" : "profile views"}`
+                           : "— profile views"}
                      </span>
                   </div>
                   <div className="status-line">
