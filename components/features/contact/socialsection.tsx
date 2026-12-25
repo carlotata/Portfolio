@@ -12,8 +12,8 @@ const socials = [
    },
    {
       label: "Phone",
-      value: "+63 9762642154",
-      href: "tel:+639762642154",
+      value: "+63 9693173495",
+      href: "tel:+639693173495",
       icon: Phone,
       external: false,
    },

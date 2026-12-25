@@ -93,7 +93,7 @@ export default function Footer() {
                            <Copy size={12} className="shrink-0" />
                         )}
                      </button>
-                     <span>+63 9762642154</span>
+                     <span>+63 9693173495</span>
                      {localTime && (
                         <span className="font-mono text-xs text-muted-foreground tabular-nums pt-1">
                            Cebu, PH · {localTime} PHT (GMT+8)

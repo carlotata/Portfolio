@@ -1366,6 +1366,14 @@ html.dark .phone-overlay {
    gap: 10px;
    padding-top: 16px;
    border-top: 1px solid var(--border);
+   opacity: 0;
+   transform: translateY(-10px);
+   transition: opacity 240ms var(--ease), transform 280ms var(--ease);
+}
+.acc-menu-shell.open .popup-foot {
+   opacity: 1;
+   transform: translateY(0);
+   transition-delay: 215ms;
 }
 
 @keyframes emilIn {

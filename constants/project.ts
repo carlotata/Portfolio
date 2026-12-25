@@ -26,7 +26,7 @@ export interface Project {
 }
 
 export const PORTFOLIO_EMAIL = "avisojohn040@gmail.com";
-export const PORTFOLIO_PHONE = "+63 9762642154";
+export const PORTFOLIO_PHONE = "+63 9693173495";
 export const PORTFOLIO_GITHUB = "https://github.com/carlotata";
 
 export const STACK: string[] = [

@@ -1521,7 +1521,7 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                            <div className="contact-row">
                               <span className="micro">Phone</span>
                               <a
-                                 href="tel:+639762642154"
+                                 href="tel:+639693173495"
                                  className="contact-val u-link">
                                  {PORTFOLIO_PHONE}
                               </a>
