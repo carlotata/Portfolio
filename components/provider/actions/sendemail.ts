@@ -1,6 +1,7 @@
 "use server";
 
 import { createHash } from "crypto";
+import { resolveMx } from "dns/promises";
 import { headers } from "next/headers";
 import { Resend } from "resend";
 import { Ratelimit } from "@upstash/ratelimit";
@@ -22,6 +23,22 @@ const SCRIPT_INJECTION_REGEX =
    /(<\s*(script|iframe|object|embed|svg|style|form|meta|link)\b|javascript\s*:|data\s*:\s*text\/html|on(error|load|click|mouseover|focus|submit)\s*=)/i;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+async function hasValidEmailDomain(email: string): Promise<boolean> {
+   const domain = email.split("@")[1]?.toLowerCase().trim();
+   if (!domain) return false;
+   try {
+      const records = await resolveMx(domain);
+      return Array.isArray(records) && records.length > 0;
+   } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      // Reject clearly non-existent or non-mail domains; allow transient DNS timeouts
+      if (code === "ENOTFOUND" || code === "ENODATA" || code === "NXDOMAIN") {
+         return false;
+      }
+      return true;
+   }
+}
 
 // Server-side contact rate limiting: max 3 messages per 10 minutes + 30s burst cooldown per IP
 const CONTACT_WINDOW_MS = 10 * 60_000;
@@ -198,6 +215,13 @@ export async function sendEmail(formData: FormData) {
 
    if (!EMAIL_REGEX.test(email) || email.length > 160) {
       return { error: "Please enter a valid email address." };
+   }
+
+   const domainValid = await hasValidEmailDomain(email);
+   if (!domainValid) {
+      return {
+         error: "That email domain doesn't seem to accept mail. Please double-check your address.",
+      };
    }
 
    if (!ALLOWED_SUBJECTS.has(subject)) {

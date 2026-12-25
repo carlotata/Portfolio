@@ -20,6 +20,7 @@ import {
    type ArcadeGameId,
 } from "./arcade-modal";
 import { CaseStudyOverlay } from "./case-study-overlay";
+import { ComposeEmailModal } from "./compose-email-modal";
 import {
    playCameraSwoosh,
    playMenuCurtain,
@@ -162,6 +163,7 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
    const [caseSlug, setCaseSlug] = useState<string | null>(null);
    const [activeTool, setActiveTool] = useState<string | null>(null);
    const [activeGame, setActiveGame] = useState<ArcadeGameId | null>(null);
+   const [composeOpen, setComposeOpen] = useState(false);
    const [profileViews, setProfileViews] = useState<number | null>(null);
    const [lightbox, setLightbox] = useState<{
       src: string;
@@ -1489,11 +1491,22 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                                     gap: 10,
                                     flexWrap: "wrap",
                                  }}>
-                                 <a
-                                    href={`mailto:${PORTFOLIO_EMAIL}`}
-                                    className="contact-val u-link">
+                                 <button
+                                    type="button"
+                                    className="contact-val u-link"
+                                    style={{
+                                       background: "transparent",
+                                       border: 0,
+                                       padding: 0,
+                                       cursor: "pointer",
+                                       textAlign: "left",
+                                    }}
+                                    onClick={() => {
+                                       playUiTick();
+                                       setComposeOpen(true);
+                                    }}>
                                     {PORTFOLIO_EMAIL}
-                                 </a>
+                                 </button>
                                  <button
                                     type="button"
                                     className={`btn${copiedKey === "contact" ? " is-copied" : ""}`}
@@ -1532,11 +1545,15 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                         </div>
 
                         <div className="proj-actions">
-                           <a
-                              href={`mailto:${PORTFOLIO_EMAIL}`}
-                              className="btn primary">
-                              Send Email ↗
-                           </a>
+                           <button
+                              type="button"
+                              className="btn primary"
+                              onClick={() => {
+                                 playUiTick();
+                                 setComposeOpen(true);
+                              }}>
+                              Send Email
+                           </button>
                            <button
                               type="button"
                               className="btn"
@@ -1612,6 +1629,12 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
          <ArcadeModal
             game={activeGame}
             onClose={() => setActiveGame(null)}
+         />
+
+         {/* Custom Compose Email Modal */}
+         <ComposeEmailModal
+            open={composeOpen}
+            onClose={() => setComposeOpen(false)}
          />
 
          {/* Lightbox Modal */}
