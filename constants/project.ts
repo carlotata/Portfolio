@@ -264,4 +264,26 @@ export const projects: Project[] = [
          type: "Interactive Toolkit",
       },
    },
+   {
+      id: 9,
+      slug: "kip",
+      num: "09",
+      group: "live",
+      badge: "Live",
+      title: "KIP — Knowledgeable Intelligent Pathfinder",
+      tagline: "100% offline Android pathfinder with maps, routing, and on-device AI.",
+      category: "Mobile & Web App",
+      description:
+         "Offline-first pathfinder with worldwide downloadable map areas (1–500 km), current-location routing, turn-by-turn navigation, an auto-running GPS trip timer with GPX export, and an on-device GGUF AI guide. No accounts, no cloud servers.",
+      problem:
+         "Travelers lose navigation and trip tracking when signal drops, and most map apps depend on accounts and cloud services.",
+      solution:
+         "Built a TypeScript monorepo (Expo mobile app + web) using MapLibre vector maps, local routing, and llama.rn for a private on-device AI guide.",
+      image: "/portfolio/kip_1.jpg",
+      images: ["/portfolio/kip_1.jpg", "/portfolio/kip_2.jpg", "/portfolio/kip_3.png"],
+      tech: ["TypeScript", "React Native", "MapLibre", "llama.rn", "pnpm"],
+      domain: "kipways.vercel.app",
+      liveLink: "https://kipways.vercel.app",
+      link: "https://github.com/carlotata/KIP",
+   },
 ];

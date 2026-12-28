@@ -89,6 +89,15 @@
    },
    "projects": [
       {
+         "id": 18,
+         "title": "KIP — Knowledgeable Intelligent Pathfinder",
+         "category": "Mobile & Web App",
+         "description": "A 100% offline pathfinder with downloadable map areas (1–500 km), routing, GPS trip timer, and an on-device AI guide. No accounts or cloud servers.",
+         "tech": ["TypeScript", "React Native", "MapLibre", "llama.rn"],
+         "link": "https://github.com/carlotata/KIP",
+         "liveLink": "https://kipways.vercel.app"
+      },
+      {
          "id": 1,
          "title": "Robo Sole",
          "category": "UI/UX Design",
