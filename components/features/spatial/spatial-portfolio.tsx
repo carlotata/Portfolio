@@ -570,13 +570,8 @@ export function SpatialPortfolio({
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setHomePicks(pool.slice(0, 3));
    }, [liveProjects]);
-   const visibleProjects = useMemo(
-      () =>
-         filter === "all"
-            ? projects
-            : projects.filter((p) => p.group === filter),
-      [filter],
-   );
+   const showLiveGrid = filter === "all" || filter === "live";
+   const showGithubList = filter === "all" || filter === "github";
 
    const activeCaseIndex = useMemo(
       () => (caseSlug ? projects.findIndex((p) => p.slug === caseSlug) : -1),
@@ -1119,19 +1114,14 @@ export function SpatialPortfolio({
                                  className={`filter-tab${filter === tab.k ? " active" : ""}`}
                                  onClick={() => {
                                     setFilter(tab.k);
-                                    const nextVis =
-                                       tab.k === "all"
-                                          ? projects
-                                          : projects.filter(
-                                               (p) => p.group === tab.k,
-                                            );
                                     if (
-                                       !nextVis.some(
+                                       tab.k === "github" &&
+                                       !githubProjects.some(
                                           (p) => p.slug === openProjectSlug,
                                        )
                                     ) {
                                        setOpenProjectSlug(
-                                          nextVis[0]?.slug ?? null,
+                                          githubProjects[0]?.slug ?? null,
                                        );
                                     }
                                  }}>
@@ -1140,172 +1130,201 @@ export function SpatialPortfolio({
                            ))}
                         </div>
 
-                        <div>
-                           {visibleProjects.map((p) => {
-                              const isOpen = openProjectSlug === p.slug;
-                              return (
+                        {showLiveGrid && (
+                           <div className="proj-grid">
+                              {liveProjects.map((p) => (
                                  <article
                                     key={p.slug}
-                                    className={`proj-item${isOpen ? " open" : ""}`}>
-                                    <button
-                                       type="button"
-                                       className="proj-trigger"
-                                       aria-expanded={isOpen}
-                                       onClick={() =>
-                                          setOpenProjectSlug(
-                                             isOpen ? null : p.slug,
-                                          )
-                                       }>
-                                       <span className="index-num">
-                                          {p.num}
-                                       </span>
-                                       <div>
-                                          <div className="proj-name">
-                                             {p.title}
-                                             <span
-                                                className={`proj-tag${p.group === "live" ? " live" : ""}`}>
-                                                {p.badge}
-                                             </span>
-                                          </div>
-                                          <div className="proj-tagline">
-                                             {p.tagline}
-                                          </div>
+                                    className="proj-card"
+                                    role="button"
+                                    tabIndex={0}
+                                    onClick={() => {
+                                       playUiTick();
+                                       setCaseSlug(p.slug);
+                                    }}
+                                    onKeyDown={(e) => {
+                                       if (e.key === "Enter" || e.key === " ") {
+                                          e.preventDefault();
+                                          playUiTick();
+                                          setCaseSlug(p.slug);
+                                       }
+                                    }}>
+                                    <div className="proj-card-media">
+                                       {/* eslint-disable-next-line @next/next/no-img-element */}
+                                       <img
+                                          src={p.image}
+                                          alt={`${p.title} live preview`}
+                                          loading="lazy"
+                                       />
+                                       {p.domain && (
+                                          <span className="proj-card-domain">
+                                             {p.domain}
+                                          </span>
+                                       )}
+                                    </div>
+                                    <div className="proj-card-body">
+                                       <div className="proj-card-head">
+                                          <span className="index-num">
+                                             {p.num}
+                                          </span>
+                                          <span className="proj-tag live">
+                                             {p.badge}
+                                          </span>
                                        </div>
-                                       <span
-                                          className="proj-plus"
-                                          aria-hidden="true">
-                                          +
-                                       </span>
-                                    </button>
-                                    <div className="proj-body-wrap">
-                                       <div className="proj-body">
-                                          <div className="proj-inner">
-                                             <p className="proj-desc">
-                                                {p.description}
-                                             </p>
-                                             <div className="proj-actions">
-                                                <button
-                                                   type="button"
-                                                   className="btn primary"
-                                                   onClick={() =>
-                                                      setCaseSlug(p.slug)
-                                                   }>
-                                                   Case Study →
-                                                </button>
-                                                {p.liveLink && (
-                                                   <a
-                                                      href={p.liveLink}
-                                                      target="_blank"
-                                                      rel="noopener noreferrer"
-                                                      className="btn">
-                                                      Live Site ↗
-                                                   </a>
-                                                )}
+                                       <h3 className="proj-card-title">
+                                          {p.title}
+                                       </h3>
+                                       <p className="proj-card-tagline">
+                                          {p.tagline}
+                                       </p>
+                                       <div className="proj-card-foot">
+                                          <span className="proj-card-cta">
+                                             Case Study →
+                                          </span>
+                                          <div
+                                             className="proj-card-links"
+                                             onClick={(e) =>
+                                                e.stopPropagation()
+                                             }>
+                                             {p.liveLink && (
                                                 <a
-                                                   href={p.link}
+                                                   href={p.liveLink}
                                                    target="_blank"
                                                    rel="noopener noreferrer"
-                                                   className="btn">
-                                                   GitHub ↗
+                                                   className="proj-card-link">
+                                                   Live ↗
                                                 </a>
-                                             </div>
-                                             {p.group === "live" && p.domain ? (
-                                                <div
-                                                   className="proj-shot"
-                                                   onClick={() =>
-                                                      setLightbox({
-                                                         src: p.image,
-                                                         title: `${p.title} · ${p.domain}`,
-                                                      })
-                                                   }>
-                                                   <div className="proj-shot-bar">
-                                                      <span>{p.domain}</span>
-                                                      <span>
-                                                         {p.images &&
-                                                         p.images.length > 1
-                                                            ? "desktop + mobile · zoom"
-                                                            : "live capture · zoom"}
-                                                      </span>
-                                                   </div>
-                                                   <div className="proj-shot-stage">
-                                                      <div className="laptop-mockup">
-                                                         <div className="laptop-lid">
-                                                            <div
-                                                               className="laptop-cam"
-                                                               aria-hidden="true"
-                                                            />
-                                                            <div className="laptop-screen">
-                                                               {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                               <img
-                                                                  src={p.image}
-                                                                  alt={`${p.title} live landing page`}
-                                                               />
-                                                            </div>
-                                                         </div>
-                                                         <div
-                                                            className="laptop-base"
-                                                            aria-hidden="true">
-                                                            <div className="laptop-lip" />
-                                                         </div>
-                                                      </div>
-                                                      {p.images &&
-                                                         p.images[1] && (
-                                                            <div
-                                                               className="phone-overlay"
-                                                               aria-hidden="true">
-                                                               <div className="phone-notch" />
-                                                               <div className="phone-screen">
-                                                                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                                  <img
-                                                                     src={
-                                                                        p
-                                                                           .images[1]
-                                                                     }
-                                                                     alt={`${p.title} mobile capture`}
-                                                                  />
-                                                               </div>
-                                                               <div className="phone-home-bar" />
-                                                            </div>
-                                                         )}
-                                                   </div>
-                                                </div>
-                                             ) : (
-                                                p.repoMeta && (
-                                                   <div className="repo-spec">
-                                                      <div>
-                                                         <div className="spec-k">
-                                                            Architecture
-                                                         </div>
-                                                         <div className="spec-v">
-                                                            {p.repoMeta.arch}
-                                                         </div>
-                                                      </div>
-                                                      <div>
-                                                         <div className="spec-k">
-                                                            Engine
-                                                         </div>
-                                                         <div className="spec-v">
-                                                            {p.repoMeta.db}
-                                                         </div>
-                                                      </div>
-                                                      <div>
-                                                         <div className="spec-k">
-                                                            Type
-                                                         </div>
-                                                         <div className="spec-v">
-                                                            {p.repoMeta.type}
-                                                         </div>
-                                                      </div>
-                                                   </div>
-                                                )
                                              )}
+                                             <a
+                                                href={p.link}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="proj-card-link">
+                                                GitHub ↗
+                                             </a>
                                           </div>
                                        </div>
                                     </div>
                                  </article>
-                              );
-                           })}
-                        </div>
+                              ))}
+                           </div>
+                        )}
+
+                        {showGithubList && (
+                           <div
+                              className={
+                                 showLiveGrid ? "proj-archive" : undefined
+                              }>
+                              {showLiveGrid && (
+                                 <div className="proj-archive-head">
+                                    <span className="micro">
+                                       Open-Source &amp; Repos (
+                                       {githubProjects.length})
+                                    </span>
+                                 </div>
+                              )}
+                              <div>
+                                 {githubProjects.map((p) => {
+                                    const isOpen = openProjectSlug === p.slug;
+                                    return (
+                                       <article
+                                          key={p.slug}
+                                          className={`proj-item${isOpen ? " open" : ""}`}>
+                                          <button
+                                             type="button"
+                                             className="proj-trigger"
+                                             aria-expanded={isOpen}
+                                             onClick={() =>
+                                                setOpenProjectSlug(
+                                                   isOpen ? null : p.slug,
+                                                )
+                                             }>
+                                             <span className="index-num">
+                                                {p.num}
+                                             </span>
+                                             <div>
+                                                <div className="proj-name">
+                                                   {p.title}
+                                                   <span className="proj-tag">
+                                                      {p.badge}
+                                                   </span>
+                                                </div>
+                                                <div className="proj-tagline">
+                                                   {p.tagline}
+                                                </div>
+                                             </div>
+                                             <span
+                                                className="proj-plus"
+                                                aria-hidden="true">
+                                                +
+                                             </span>
+                                          </button>
+                                          <div className="proj-body-wrap">
+                                             <div className="proj-body">
+                                                <div className="proj-inner">
+                                                   <p className="proj-desc">
+                                                      {p.description}
+                                                   </p>
+                                                   <div className="proj-actions">
+                                                      <button
+                                                         type="button"
+                                                         className="btn primary"
+                                                         onClick={() =>
+                                                            setCaseSlug(p.slug)
+                                                         }>
+                                                         Case Study →
+                                                      </button>
+                                                      <a
+                                                         href={p.link}
+                                                         target="_blank"
+                                                         rel="noopener noreferrer"
+                                                         className="btn">
+                                                         GitHub ↗
+                                                      </a>
+                                                   </div>
+                                                   {p.repoMeta && (
+                                                      <div className="repo-spec">
+                                                         <div>
+                                                            <div className="spec-k">
+                                                               Architecture
+                                                            </div>
+                                                            <div className="spec-v">
+                                                               {
+                                                                  p.repoMeta
+                                                                     .arch
+                                                               }
+                                                            </div>
+                                                         </div>
+                                                         <div>
+                                                            <div className="spec-k">
+                                                               Engine
+                                                            </div>
+                                                            <div className="spec-v">
+                                                               {p.repoMeta.db}
+                                                            </div>
+                                                         </div>
+                                                         <div>
+                                                            <div className="spec-k">
+                                                               Type
+                                                            </div>
+                                                            <div className="spec-v">
+                                                               {
+                                                                  p.repoMeta
+                                                                     .type
+                                                               }
+                                                            </div>
+                                                         </div>
+                                                      </div>
+                                                   )}
+                                                </div>
+                                             </div>
+                                          </div>
+                                       </article>
+                                    );
+                                 })}
+                              </div>
+                           </div>
+                        )}
                      </div>
                   </section>
 
