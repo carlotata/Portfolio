@@ -2297,6 +2297,11 @@ export function HallwayGallery3D({
                </div>
 
                <div className="border-t border-border px-5 pr-24 sm:pr-5 py-4 flex flex-wrap items-center gap-2.5">
+                  <a
+                     href={`/projects/${selectedProject.slug}`}
+                     className="inline-flex w-full items-center justify-center rounded-md border border-border bg-background px-3.5 py-2 font-mono text-xs uppercase tracking-wider text-foreground transition-colors hover:border-foreground/40">
+                     Case Study
+                  </a>
                   {selectedProject.liveLink && (
                      <a
                         href={selectedProject.liveLink}
