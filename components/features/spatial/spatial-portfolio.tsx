@@ -39,6 +39,8 @@ interface SpatialStopDef {
    num: string;
 }
 
+const STOP_PATHS = ["/", "/projects", "/about", "/stack", "/contact"];
+
 const STOPS: SpatialStopDef[] = [
    {
       idx: 0,
@@ -94,6 +96,7 @@ const STOPS: SpatialStopDef[] = [
 
 interface SpatialPortfolioProps {
    initialStop?: number;
+   initialCaseSlug?: string | null;
 }
 
 interface GitHubProfile {
@@ -155,12 +158,39 @@ function ClockSvg() {
    );
 }
 
-export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
+export function SpatialPortfolio({
+   initialStop = 0,
+   initialCaseSlug = null,
+}: SpatialPortfolioProps) {
    const { resolvedTheme, setTheme } = useTheme();
-   const [stop, setStop] = useState(initialStop);
+   const [stop, setStop] = useState(initialCaseSlug ? 1 : initialStop);
    const [filter, setFilter] = useState<"all" | "live" | "github">("all");
    const [openProjectSlug, setOpenProjectSlug] = useState<string | null>(null);
-   const [caseSlug, setCaseSlug] = useState<string | null>(null);
+   const [caseSlug, setCaseSlug] = useState<string | null>(initialCaseSlug);
+   // Keep the URL in sync with the current stop and open case study
+   useEffect(() => {
+      const target = caseSlug ? `/projects/${caseSlug}` : (STOP_PATHS[stop] ?? "/");
+      if (window.location.pathname !== target) {
+         window.history.pushState(null, "", target);
+      }
+   }, [caseSlug, stop]);
+
+   useEffect(() => {
+      const onPop = () => {
+         const path = window.location.pathname;
+         const m = path.match(/^\/projects\/([^/]+)$/);
+         if (m) {
+            setStop(1);
+            setCaseSlug(decodeURIComponent(m[1]));
+            return;
+         }
+         const idx = STOP_PATHS.indexOf(path);
+         setCaseSlug(null);
+         if (idx >= 0) setStop(idx);
+      };
+      window.addEventListener("popstate", onPop);
+      return () => window.removeEventListener("popstate", onPop);
+   }, []);
    const [activeTool, setActiveTool] = useState<string | null>(null);
    const [activeGame, setActiveGame] = useState<ArcadeGameId | null>(null);
    const [composeOpen, setComposeOpen] = useState(false);
@@ -528,6 +558,18 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
       () => projects.filter((p) => p.group === "github"),
       [],
    );
+
+   // Home preview: 3 random live builds, shuffled on the client after mount
+   const [homePicks, setHomePicks] = useState(() => liveProjects.slice(0, 3));
+   useEffect(() => {
+      const pool = [...liveProjects];
+      for (let i = pool.length - 1; i > 0; i--) {
+         const j = Math.floor(Math.random() * (i + 1));
+         [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setHomePicks(pool.slice(0, 3));
+   }, [liveProjects]);
    const visibleProjects = useMemo(
       () =>
          filter === "all"
@@ -1011,7 +1053,7 @@ export function SpatialPortfolio({ initialStop = 0 }: SpatialPortfolioProps) {
                               </button>
                            </div>
                            <div>
-                              {liveProjects.slice(0, 3).map((p) => (
+                              {homePicks.map((p) => (
                                  <button
                                     key={p.slug}
                                     type="button"

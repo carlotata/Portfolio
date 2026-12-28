@@ -17,7 +17,7 @@ const WIPE_EASE: [number, number, number, number] = [0.23, 1, 0.32, 1];
 export function GuestChrome({ children }: GuestChromeProps) {
    const pathname = usePathname();
    const prefersReducedMotion = useReducedMotion();
-   const isImmersiveProjects = pathname === "/projects";
+   const isImmersiveProjects = pathname === "/projects" || pathname.startsWith("/projects/");
 
    return (
       <div className="min-h-screen flex flex-col bg-background text-foreground antialiased">

@@ -5,10 +5,9 @@ import { AnimatePresence, motion } from "framer-motion";
 
 const CURTAIN_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
 const PRELOAD_ASSETS = [
-   "/additionals/hero-portrait.png",
-   "/projectscreenshot/christening-inv.jpg",
-   "/projectscreenshot/liveness.png",
-   "/projectscreenshot/attendance-app.png",
+   "/portfolio/hero_portrait.webp",
+   "/portfolio/tomo_1.png",
+   "/portfolio/kip_1.png",
 ];
 
 export function OnboardingPreloader() {
@@ -55,9 +54,8 @@ export function OnboardingPreloader() {
          setProgress((prev) => (prev < 92 ? prev + 6 : prev));
       }, 90);
 
-      // Warm up lazy-loaded 3D chunks in the background so scrolling is instant
-      void import("@/components/common/hallway-gallery-3d");
-      void import("@/components/common/tech-mosaic-wall-3d");
+      // Warm up the lazy-loaded 3D chunk in the background so scrolling is instant
+            void import("@/components/common/tech-mosaic-wall-3d");
 
       // Preload critical hero & showcase images
       for (const src of PRELOAD_ASSETS) {
