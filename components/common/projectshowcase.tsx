@@ -20,11 +20,22 @@ const HallwayGallery3D = dynamic(
    },
 );
 
-const CURATED_PROJECTS = projects.slice(-3).reverse();
+const LIVE_PROJECTS = projects.filter((p) => p.group === "live");
+
+// Fisher-Yates pick of 3 live projects; only runs on the client after mount
+function pickRandomLive(count = 3) {
+   const pool = [...LIVE_PROJECTS];
+   for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+   }
+   return pool.slice(0, count);
+}
 
 export function ProjectShowcase() {
    const sectionRef = useRef<HTMLDivElement | null>(null);
    const [shouldMountGallery, setShouldMountGallery] = useState(false);
+   const [curated, setCurated] = useState<typeof projects>([]);
 
    useEffect(() => {
       const el = sectionRef.current;
@@ -33,6 +44,7 @@ export function ProjectShowcase() {
       const observer = new IntersectionObserver(
          (entries) => {
             if (entries[0]?.isIntersecting) {
+               setCurated(pickRandomLive());
                setShouldMountGallery(true);
                observer.disconnect();
             }
@@ -71,7 +83,7 @@ export function ProjectShowcase() {
             <div className="-mx-6 sm:mx-0">
                {shouldMountGallery ? (
                   <HallwayGallery3D
-                     projects={CURATED_PROJECTS}
+                     projects={curated}
                      showPortal
                      heightClass="h-[520px] sm:h-[620px]"
                   />
