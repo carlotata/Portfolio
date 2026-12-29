@@ -1132,36 +1132,77 @@ export function SpatialPortfolio({
 
                         {showLiveGrid && (
                            <div className="proj-grid">
-                              {liveProjects.map((p) => (
-                                 <article
-                                    key={p.slug}
-                                    className="proj-card"
-                                    role="button"
-                                    tabIndex={0}
-                                    onClick={() => {
-                                       playUiTick();
-                                       setCaseSlug(p.slug);
-                                    }}
-                                    onKeyDown={(e) => {
-                                       if (e.key === "Enter" || e.key === " ") {
-                                          e.preventDefault();
+                              {liveProjects.map((p) => {
+                                 const mobileShot =
+                                    p.images && p.images.length > 1
+                                       ? p.images[1]
+                                       : null;
+                                 return (
+                                    <article
+                                       key={p.slug}
+                                       className="proj-card"
+                                       role="button"
+                                       tabIndex={0}
+                                       onClick={() => {
                                           playUiTick();
                                           setCaseSlug(p.slug);
-                                       }
-                                    }}>
-                                    <div className="proj-card-media">
-                                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                                       <img
-                                          src={p.image}
-                                          alt={`${p.title} live preview`}
-                                          loading="lazy"
-                                       />
-                                       {p.domain && (
-                                          <span className="proj-card-domain">
-                                             {p.domain}
-                                          </span>
-                                       )}
-                                    </div>
+                                       }}
+                                       onKeyDown={(e) => {
+                                          if (
+                                             e.key === "Enter" ||
+                                             e.key === " "
+                                          ) {
+                                             e.preventDefault();
+                                             playUiTick();
+                                             setCaseSlug(p.slug);
+                                          }
+                                       }}>
+                                       <div className="proj-card-media">
+                                          <div className="proj-shot-stage">
+                                             <div className="laptop-mockup">
+                                                <div className="laptop-lid">
+                                                   <div
+                                                      className="laptop-cam"
+                                                      aria-hidden="true"
+                                                   />
+                                                   <div className="laptop-screen">
+                                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                      <img
+                                                         src={p.image}
+                                                         alt={`${p.title} desktop preview`}
+                                                         loading="lazy"
+                                                      />
+                                                   </div>
+                                                </div>
+                                                <div
+                                                   className="laptop-base"
+                                                   aria-hidden="true">
+                                                   <div className="laptop-lip" />
+                                                </div>
+                                             </div>
+                                             {mobileShot && (
+                                                <div
+                                                   className="phone-overlay"
+                                                   aria-hidden="true">
+                                                   <div className="phone-notch" />
+                                                   <div className="phone-screen">
+                                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                      <img
+                                                         src={mobileShot}
+                                                         alt={`${p.title} mobile preview`}
+                                                         loading="lazy"
+                                                      />
+                                                   </div>
+                                                   <div className="phone-home-bar" />
+                                                </div>
+                                             )}
+                                          </div>
+                                          {p.domain && (
+                                             <span className="proj-card-domain">
+                                                {p.domain}
+                                             </span>
+                                          )}
+                                       </div>
                                     <div className="proj-card-body">
                                        <div className="proj-card-head">
                                           <span className="index-num">
@@ -1206,7 +1247,8 @@ export function SpatialPortfolio({
                                        </div>
                                     </div>
                                  </article>
-                              ))}
+                                 );
+                              })}
                            </div>
                         )}
 

@@ -728,6 +728,54 @@ html.dark .theme-swap .cs-done { opacity: 1; transform: translateY(0); filter: b
    overflow: hidden;
    background: var(--bg);
    border-bottom: 1px solid var(--border);
+   padding: 16px 14px 12px;
+   display: flex;
+   align-items: flex-end;
+   justify-content: center;
+}
+.proj-card-media .proj-shot-stage {
+   width: 100%;
+   padding: 0 0 8px;
+}
+.proj-card-media .laptop-mockup {
+   width: 84%;
+}
+.proj-card-media .laptop-lid {
+   border-width: 1.5px;
+   border-radius: 7px 7px 2px 2px;
+   padding: 4px 4px 5px;
+}
+.proj-card-media .laptop-cam {
+   top: 3px;
+   height: 4px;
+}
+.proj-card-media .laptop-base {
+   height: 6px;
+   border-radius: 1px 1px 5px 5px;
+}
+.proj-card-media .laptop-lip {
+   height: 2.5px;
+}
+.proj-card-media .phone-overlay {
+   left: 2%;
+   bottom: 8px;
+   width: 23%;
+   min-width: 0;
+   max-width: none;
+   border-width: 1.5px;
+   border-radius: 10px;
+   padding: 2px;
+}
+.proj-card-media .phone-notch {
+   top: 3px;
+   height: 2.5px;
+}
+.proj-card-media .phone-screen {
+   border-radius: 7px;
+}
+.proj-card-media .phone-home-bar {
+   bottom: 3px;
+   height: 1.5px;
 }
 .proj-card-media img {
    width: 100%;
@@ -1153,21 +1201,22 @@ html.dark .phone-overlay {
    z-index: 45;
    background: var(--bg);
    overflow-y: auto;
+   scroll-behavior: smooth;
+   -webkit-overflow-scrolling: touch;
+   overscroll-behavior: contain;
    padding: 44px 56px 84px;
    opacity: 0;
    visibility: hidden;
    pointer-events: none;
-   transform: translateY(10px) scale(0.985);
-   filter: blur(4px);
-   transition: opacity 160ms var(--ease), transform 180ms var(--ease), filter 160ms var(--ease), visibility 0s linear 180ms;
+   transform: translateX(28px);
+   transition: opacity 200ms var(--ease), transform 280ms var(--ease), visibility 0s linear 280ms;
 }
 .case-overlay.open {
    opacity: 1;
    visibility: visible;
    pointer-events: auto;
-   transform: translateY(0) scale(1);
-   filter: blur(0);
-   transition: opacity 220ms var(--ease), transform 240ms var(--ease), filter 220ms var(--ease), visibility 0s;
+   transform: translateX(0);
+   transition: opacity 240ms var(--ease), transform 320ms var(--ease), visibility 0s;
 }
 .case-inner { max-width: 940px; width: 100%; margin: 0 auto; }
 .case-bar {
@@ -1546,7 +1595,7 @@ html.modal-locked body {
    .modal-body { padding: 12px; }
    .mobile-only { display: inline; }
    .desktop-only { display: none; }
-   html { height: auto; max-width: 100%; overflow-x: clip; overflow-y: auto; }
+   html { height: auto; max-width: 100%; overflow-x: clip; overflow-y: auto; scroll-padding-top: 68px; }
    body { height: auto; max-width: 100%; overflow-x: clip; overflow-y: visible; }
    .shell { display: block; width: 100%; max-width: 100%; height: auto; overflow-x: clip; padding-top: 54px; }
    .sidebar, .spatial-hud { display: none; }
@@ -1612,7 +1661,7 @@ html.modal-locked body {
    .contact-row { flex-direction: column; align-items: flex-start; gap: 8px; }
    .contact-val { word-break: break-all; }
    .gh-real-box { padding: 14px; }
-   .case-overlay { left: 0; width: 100%; padding: 20px 16px 64px; }
+   .case-overlay { left: 0; width: 100%; padding: 76px 16px 64px; scroll-padding-top: 76px; }
    .case-cols { grid-template-columns: 1fr; }
    .edu-row { grid-template-columns: 1fr; gap: 4px; }
 }

@@ -26,7 +26,7 @@ export function CaseStudyOverlay({
 
    useEffect(() => {
       if (project && overlayRef.current) {
-         overlayRef.current.scrollTop = 0;
+         overlayRef.current.scrollTo({ top: 0, behavior: "smooth" });
       }
    }, [project]);
 
@@ -58,8 +58,8 @@ export function CaseStudyOverlay({
                <h2 className="case-title">{project.title}</h2>
                <p className="case-lead">{project.tagline}</p>
 
-               <div className="proj-actions" style={{ marginBottom: 22 }}>
-                  {project.liveLink && (
+               {project.liveLink && (
+                  <div className="proj-actions" style={{ marginBottom: 22 }}>
                      <a
                         href={project.liveLink}
                         target="_blank"
@@ -67,15 +67,8 @@ export function CaseStudyOverlay({
                         className="btn primary">
                         Visit Live Site ↗
                      </a>
-                  )}
-                  <a
-                     href={project.link}
-                     target="_blank"
-                     rel="noopener noreferrer"
-                     className="btn">
-                     View Repository ↗
-                  </a>
-               </div>
+                  </div>
+               )}
 
                <div>
                   {project.group === "live" && project.domain ? (
