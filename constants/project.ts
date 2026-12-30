@@ -56,17 +56,17 @@ export const projects: Project[] = [
       badge: "Live",
       title: "Tomo — Cook From What You Have",
       tagline:
-         "Kitchen-first meal discovery PWA that turns pantry ingredients into recipes.",
-      category: "Progressive Web App",
+         "Kitchen-first Android & web meal discovery app that turns pantry ingredients into recipes.",
+      category: "Mobile & Web App (Android / PWA)",
       description:
-         "Mobile-first Progressive Web App built for everyday home cooks: type what is in your fridge, get instant recipe matches, step-by-step cooking mode, and offline-ready pantry checklists.",
+         "Offline-capable kitchen app built for Android and web: type what is in your fridge, get instant recipe matches, step-by-step cooking mode, and local pantry storage backed by IndexedDB (Dexie).",
       problem:
          "Home cooks waste ingredients and time scrolling through ad-heavy recipe blogs that require specialty items they do not have.",
       solution:
-         "Designed and shipped an installable Next.js + Tailwind PWA focused on instant ingredient-to-recipe matching, calm typography, and distraction-free cooking steps.",
+         "Built a React 19 + Vite + Capacitor Android app (also installable as a PWA) with Tailwind CSS v4, Dexie offline storage, and distraction-free cooking steps.",
       image: "/portfolio/tomo_1.png",
       images: ["/portfolio/tomo_1.png", "/portfolio/tomo_2.png"],
-      tech: ["Next.js", "TypeScript", "Tailwind CSS", "PWA"],
+      tech: ["React 19", "Vite", "Capacitor", "Android", "Tailwind CSS", "Dexie", "PWA"],
       domain: "tomokitchen.vercel.app",
       liveLink: "https://tomokitchen.vercel.app/",
       link: "https://github.com/carlotata/TOMO",
@@ -110,7 +110,7 @@ export const projects: Project[] = [
       title: "AIssistant",
       tagline:
          "Study from your own PDFs and slides with grounded answers and quizzes.",
-      category: "AI Study Workspace",
+      category: "Full-Stack AI Web App",
       description:
          "Reading-first AI study workspace where students upload class materials, ask questions grounded in their files, and track mastery topic by topic.",
       problem:
@@ -169,16 +169,16 @@ export const projects: Project[] = [
       title: "WorkTrack",
       tagline:
          "Internal attendance, Daily Time Records (DTR) & GitHub activity hub.",
-      category: "Operations Portal",
+      category: "Internal Operations Web App",
       description:
-         "Organization-wide attendance oversight, DTR correction workflows, employee management, analytics, and optional Slack notifications.",
+         "Organization-wide attendance oversight, DTR correction workflows, employee management, analytics, and optional Slack notifications backed by Supabase and Upstash Redis.",
       problem:
          "Small remote teams scatter attendance logs, DTR corrections, and developer activity across disconnected spreadsheets.",
       solution:
-         "Built a unified TypeScript + Next.js operations portal with role-scoped DTR tracking, GitHub activity visibility, and optional Slack alerts.",
+         "Built a unified Next.js 16 + TypeScript operations portal with Supabase SSR/DB, Upstash rate limiting, Zod validation, and role-scoped DTR tracking.",
       image: "/portfolio/worktrack_1.png",
       images: ["/portfolio/worktrack_1.png", "/portfolio/worktrack_2.png"],
-      tech: ["TypeScript", "Next.js", "Tailwind CSS", "GitHub API", "Slack"],
+      tech: ["Next.js", "TypeScript", "Supabase", "Upstash Redis", "Zod", "Tailwind CSS"],
       domain: "movietelle-worktrack.vercel.app",
       liveLink: "https://movietelle-worktrack.vercel.app",
       link: "https://github.com/carlotata/worktrack",
@@ -269,10 +269,10 @@ export const projects: Project[] = [
       badge: "Repo",
       title: "TikTok For Live",
       tagline:
-         "Real-time TypeScript toolkit bridging TikTok Live events to web apps.",
-      category: "Interactive Toolkit",
+         "Interactive TikTok Live game suite bridging real-time viewer events to web overlays.",
+      category: "Interactive Live Games",
       description:
-         "Event-driven TypeScript architecture for streaming live viewer likes, comments, and gifts directly into interactive overlays and live-stream experiences.",
+         "Collection of three interactive TikTok Live games (DuckRace, Girls vs Boys, and Underwater Live) that turn real-time viewer likes, comments, and gifts into live-stream experiences.",
       problem:
          "Connecting high-frequency live-stream viewer events to browser overlays without dropping bursts or freezing the UI.",
       solution:
