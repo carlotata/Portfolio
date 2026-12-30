@@ -414,6 +414,13 @@ export function SpatialPortfolio({
       return () => window.removeEventListener("wheel", onWheel);
    }, [stop, caseSlug, activeGame, lightbox, goToStop]);
 
+   // Always reveal mobile header when switching stops or opening/closing a case study
+   useEffect(() => {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setHeaderHidden(false);
+      lastMobileYRef.current = window.scrollY;
+   }, [caseSlug, stop]);
+
    // Mobile headroom scroll + active section sync
    useEffect(() => {
       const onScroll = () => {
@@ -1746,6 +1753,14 @@ export function SpatialPortfolio({
             onClose={() => setCaseSlug(null)}
             onSelectProject={(slug) => setCaseSlug(slug)}
             onOpenLightbox={(src, title) => setLightbox({ src, title })}
+            onOverlayScroll={(scrollTop, delta) => {
+               if (isDesktop() || menuOpen) return;
+               if (scrollTop <= 40 || delta < -4) {
+                  setHeaderHidden(false);
+               } else if (scrollTop > 64 && delta > 4) {
+                  setHeaderHidden(true);
+               }
+            }}
          />
 
          {/* Dedicated Single-Game Offline Modal (Dino Run, Snake, 2048) */}

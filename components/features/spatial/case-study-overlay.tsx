@@ -11,6 +11,7 @@ interface CaseStudyOverlayProps {
    onClose: () => void;
    onSelectProject: (slug: string) => void;
    onOpenLightbox: (src: string, title: string) => void;
+   onOverlayScroll?: (scrollTop: number, delta: number) => void;
 }
 
 export function CaseStudyOverlay({
@@ -21,11 +22,14 @@ export function CaseStudyOverlay({
    onClose,
    onSelectProject,
    onOpenLightbox,
+   onOverlayScroll,
 }: CaseStudyOverlayProps) {
    const overlayRef = useRef<HTMLDivElement | null>(null);
+   const lastScrollTopRef = useRef(0);
 
    useEffect(() => {
       if (project && overlayRef.current) {
+         lastScrollTopRef.current = 0;
          overlayRef.current.scrollTo({ top: 0, behavior: "smooth" });
       }
    }, [project]);
@@ -38,7 +42,14 @@ export function CaseStudyOverlay({
       <div
          ref={overlayRef}
          className={`case-overlay${isOpen ? " open" : ""}`}
-         aria-hidden={!isOpen}>
+         aria-hidden={!isOpen}
+         onScroll={(e) => {
+            if (!onOverlayScroll) return;
+            const top = e.currentTarget.scrollTop;
+            const delta = top - lastScrollTopRef.current;
+            lastScrollTopRef.current = top;
+            onOverlayScroll(top, delta);
+         }}>
          {project && (
             <div className="case-inner">
                <div className="case-bar">
