@@ -1631,7 +1631,9 @@ html.modal-locked body {
    .mobile-actions .theme-switch-btn {
       min-width: 0 !important;
       width: auto;
-      padding: 0 6px;
+      padding: 0 4px;
+      border: 0;
+      background: transparent;
       justify-content: center;
       gap: 0;
    }
