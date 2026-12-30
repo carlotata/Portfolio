@@ -242,8 +242,11 @@ html.dark {
    white-space: nowrap;
    transition: border-color 150ms var(--ease), transform 110ms var(--ease);
 }
-.theme-switch-btn:hover { border-color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+   .theme-switch-btn:hover { border-color: var(--ink); }
+}
 .theme-switch-btn:active { transform: scale(0.97); }
+.theme-switch-btn { -webkit-tap-highlight-color: transparent; }
 .mech-rail {
    position: relative;
    width: 24px;
@@ -1631,9 +1634,7 @@ html.modal-locked body {
    .mobile-actions .theme-switch-btn {
       min-width: 0 !important;
       width: auto;
-      padding: 0 4px;
-      border: 0;
-      background: transparent;
+      padding: 0 6px;
       justify-content: center;
       gap: 0;
    }
