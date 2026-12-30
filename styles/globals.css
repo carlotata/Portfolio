@@ -713,7 +713,36 @@ html.dark .theme-swap .cs-done { opacity: 1; transform: translateY(0); filter: b
    background: var(--surface);
    overflow: hidden;
    cursor: pointer;
+   animation: projCardIn 380ms var(--ease) both;
    transition: border-color 180ms var(--ease), transform 180ms var(--ease);
+}
+.proj-card:nth-child(2n) {
+   animation-name: projCardInRight;
+}
+.proj-card:nth-child(2) { animation-delay: 50ms; }
+.proj-card:nth-child(3) { animation-delay: 100ms; }
+.proj-card:nth-child(4) { animation-delay: 150ms; }
+.proj-card:nth-child(5) { animation-delay: 200ms; }
+.proj-card:nth-child(6) { animation-delay: 250ms; }
+@keyframes projCardIn {
+   from {
+      opacity: 0;
+      transform: translateX(-20px);
+   }
+   to {
+      opacity: 1;
+      transform: translateX(0);
+   }
+}
+@keyframes projCardInRight {
+   from {
+      opacity: 0;
+      transform: translateX(20px);
+   }
+   to {
+      opacity: 1;
+      transform: translateX(0);
+   }
 }
 .proj-card:focus-visible {
    outline: 2px solid var(--accent);
@@ -725,9 +754,8 @@ html.dark .theme-swap .cs-done { opacity: 1; transform: translateY(0); filter: b
 .proj-card-media {
    position: relative;
    overflow: hidden;
-   background: var(--bg);
-   border-bottom: 1px solid var(--border);
-   padding: 16px 14px 12px;
+   background: transparent;
+   padding: 16px 14px 4px;
    display: flex;
    flex-direction: column;
    align-items: stretch;
@@ -740,7 +768,6 @@ html.dark .theme-swap .cs-done { opacity: 1; transform: translateY(0); filter: b
 }
 .proj-card-media .laptop-mockup {
    width: 84%;
-   animation: cardLaptopIn 380ms var(--ease) both;
 }
 .proj-card-media .laptop-lid {
    border-width: 1.5px;
@@ -767,27 +794,6 @@ html.dark .theme-swap .cs-done { opacity: 1; transform: translateY(0); filter: b
    border-width: 1.5px;
    border-radius: 10px;
    padding: 2px;
-   animation: cardPhoneIn 420ms var(--ease) 60ms both;
-}
-@keyframes cardLaptopIn {
-   from {
-      opacity: 0;
-      transform: translateX(18px);
-   }
-   to {
-      opacity: 1;
-      transform: translateX(0);
-   }
-}
-@keyframes cardPhoneIn {
-   from {
-      opacity: 0;
-      transform: translateX(-18px);
-   }
-   to {
-      opacity: 1;
-      transform: translateX(0);
-   }
 }
 .proj-card-media .phone-notch {
    top: 3px;
