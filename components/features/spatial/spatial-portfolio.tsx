@@ -573,6 +573,26 @@ export function SpatialPortfolio({
    const showLiveGrid = filter === "all" || filter === "live";
    const showGithubList = filter === "all" || filter === "github";
 
+   // Scroll-based entrance animation for live project cards
+   useEffect(() => {
+      if (!showLiveGrid) return;
+      const cards = document.querySelectorAll<HTMLElement>(".proj-card");
+      if (!cards.length) return;
+      const observer = new IntersectionObserver(
+         (entries) => {
+            entries.forEach((entry) => {
+               if (entry.isIntersecting) {
+                  entry.target.classList.add("is-visible");
+                  observer.unobserve(entry.target);
+               }
+            });
+         },
+         { threshold: 0.12, rootMargin: "0px 0px -32px 0px" },
+      );
+      cards.forEach((card) => observer.observe(card));
+      return () => observer.disconnect();
+   }, [showLiveGrid, stop]);
+
    const activeCaseIndex = useMemo(
       () => (caseSlug ? projects.findIndex((p) => p.slug === caseSlug) : -1),
       [caseSlug],
