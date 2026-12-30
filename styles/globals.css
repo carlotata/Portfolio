@@ -1576,6 +1576,7 @@ html.dark .phone-overlay {
 .popup-link.active .popup-arrow { width: 22px; opacity: 1; transform: translateX(0); }
 .popup-link.active { color: var(--ink); }
 .popup-link:hover { color: var(--accent); padding-left: 6px; }
+.popup-link:last-child { border-bottom: 0; }
 .popup-foot {
    display: flex;
    align-items: center;

@@ -700,7 +700,30 @@ export function SpatialPortfolio({
             className={`acc-menu-shell${menuOpen ? " open" : ""}`}
             style={{ top: menuTop }}
             aria-hidden={!menuOpen}>
-            <div className="micro">{clock}</div>
+            <div
+               className="micro"
+               style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+               }}>
+               <span>{clock}</span>
+               {profileViews !== null && (
+                  <span
+                     style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 5,
+                     }}>
+                     <EyeSvg />
+                     <span>
+                        {profileViews.toLocaleString()}{" "}
+                        {profileViews === 1 ? "view" : "views"}
+                     </span>
+                  </span>
+               )}
+            </div>
             <nav className="popup-links" aria-label="Mobile navigation">
                {STOPS.map((s) => (
                   <a
